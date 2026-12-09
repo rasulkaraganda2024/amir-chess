@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="themeColorMeta" content="#2B1B3D" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:title" content="Amir Chess — Выбери свой шахматный мир!" />
+  <meta property="og:description" content="Весёлая мобильная шахматная игра для детей 6–8 лет с нуля: 3 мира, 6 героев, мини-миссия 4×4 и живая музыка." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rasulkaraganda2024.github.io/amir-chess/" />
+  <title>Amir Chess — Выбери свой шахматный мир!</title>
+  <style>
+    :root {
+      --bg-grad-start: #2B1B3D;
+      --bg-grad-end: #3E2759;
+      --card-bg: rgba(255, 255, 255, 0.09);
+      --card-border: rgba(255, 255, 255, 0.2);
+      --text-main: #FFFDF7;
+      --text-muted: #E6D9F2;
+      --cell-light: #F6E7C8;
+      --cell-dark: #B87D4B;
+      --move-dot: #32D583;
+      --capture-ring: #FF6B4A;
+      --accent: #FFD13B;
+      --accent-text: #2A1905;
+      --board-frame: #5A3820;
+      --piece-stroke: #4A2B13;
+      --piece-fill: #FFFDF7;
+      --piece-trim: #FFD13B;
+      --bar-bg: rgba(16, 11, 28, 0.88);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      font-family: "Nunito", "Segoe UI Rounded", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(155deg, var(--bg-grad-start) 0%, var(--bg-grad-end) 100%);
+      min-height: 100dvh;
+      transition: background 0.45s ease;
+    }
+
+    /* Sticky Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    }
+
+    .top-bar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.5vw, 24px);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .favorite-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 2px solid var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      min-height: 44px;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-pill-btn.playing {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(255, 209, 59, 0.45);
+    }
+
+    .note-pulse {
+      display: inline-block;
+    }
+
+    .icon-pill-btn.playing .note-pulse {
+      animation: noteBounce 0.75s ease-in-out infinite alternate;
+    }
+
+    .page-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+    }
+
+    /* World Switcher */
+    .world-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .world-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 70px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .world-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .world-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 0 0 3px rgba(255, 209, 59, 0.25), var(--shadow);
+    }
+
+    .world-icon {
+      font-size: 30px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .world-meta {
+      min-width: 0;
+    }
+
+    .world-meta strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .world-meta .world-short {
+      display: none;
+    }
+
+    .world-meta span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .world-fav-tag {
+      position: absolute;
+      top: -9px;
+      right: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .world-btn.is-fav .world-fav-tag {
+      display: inline-block;
+    }
+
+    /* Main Layout (Desktop: 2 cols + music box below) */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .music-panel {
+      grid-column: 1 / -1;
+    }
+
+    /* Coach Card */
+    .coach-box {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .coach-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid var(--accent);
+    }
+
+    .coach-content h2 {
+      margin: 0 0 5px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .coach-story {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .coach-quote {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Heroes Gallery */
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .heroes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hero-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hero-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .hero-card.singing {
+      border-color: var(--move-dot);
+      background: rgba(50, 213, 131, 0.18);
+      transform: scale(1.02);
+    }
+
+    .hero-svg-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--cell-light);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid var(--board-frame);
+    }
+
+    .hero-info h3 {
+      margin: 0 0 2px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .hero-info .chess-name {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+
+    .hero-info p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.32;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Mini-Board Panel */
+    .mission-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mission-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .star-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 2px solid var(--accent);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .mission-hint-bar {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 15px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.32;
+      margin-bottom: 12px;
+    }
+
+    .board-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .chess-board {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 7px solid var(--board-frame);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .square {
+      position: relative;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .square.light { background: var(--cell-light); }
+    .square.dark { background: var(--cell-dark); }
+    .square.selected { box-shadow: inset 0 0 0 5px var(--accent); }
+    .square.drag-over {
+      box-shadow: inset 0 0 0 5px var(--move-dot);
+      filter: brightness(1.08);
+    }
+
+    .move-indicator {
+      position: absolute;
+      width: 38%;
+      height: 38%;
+      border-radius: 50%;
+      background: var(--move-dot);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      animation: pulseDot 1.3s ease-in-out infinite;
+      z-index: 3;
+    }
+
+    .move-indicator.star-target {
+      width: 82%;
+      height: 82%;
+      background: transparent;
+      border: 5px solid var(--capture-ring);
+      box-shadow: 0 0 14px var(--capture-ring);
+    }
+
+    .piece-token {
+      width: 78%;
+      height: 78%;
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      cursor: grab;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .piece-token.selected { transform: scale(1.12); }
+    .piece-token.wiggle { animation: wiggle 0.32s ease; }
+
+    .star-token {
+      width: 64%;
+      height: 64%;
+      z-index: 2;
+      pointer-events: none;
+      animation: floatStar 2s ease-in-out infinite;
+    }
+
+    .obstacle-token {
+      width: 74%;
+      height: 74%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .floating-drag-piece {
+      position: fixed;
+      width: 74px;
+      height: 74px;
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%) scale(1.15);
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
+      display: none;
+    }
+
+    /* Win Banner */
+    .win-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(50, 213, 131, 0.22);
+      border: 2px solid var(--move-dot);
+      text-align: center;
+      margin-bottom: 12px;
+      animation: popIn 0.35s ease;
+    }
+
+    .win-banner.visible { display: block; }
+    .win-banner h3 { margin: 0 0 4px; font-size: 19px; color: var(--accent); }
+    .win-banner p { margin: 0; font-size: 14px; }
+
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      animation: confettiFall 1.3s ease-out forwards;
+    }
+
+    .board-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .board-controls .action-btn {
+      flex: 1 1 145px;
+    }
+
+    /* Music Box Panel */
+    .music-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .music-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .equalizer {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 26px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .eq-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--accent);
+      transition: height 0.2s ease;
+    }
+
+    .equalizer.active .eq-bar:nth-child(1) { animation: eqJump 0.55s ease-in-out infinite alternate; }
+    .equalizer.active .eq-bar:nth-child(2) { animation: eqJump 0.42s 0.15s ease-in-out infinite alternate; }
+    .equalizer.active .eq-bar:nth-child(3) { animation: eqJump 0.62s 0.08s ease-in-out infinite alternate; }
+    .equalizer.active .eq-bar:nth-child(4) { animation: eqJump 0.48s 0.22s ease-in-out infinite alternate; }
+
+    .music-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    .music-subcard {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .music-subcard h4 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .track-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .track-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .track-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 209, 59, 0.2);
+      color: var(--accent);
+    }
+
+    .mixer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .sfx-pads {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pad-btn {
+      min-height: 60px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease;
+    }
+
+    .pad-btn:active {
+      transform: scale(0.94);
+    }
+
+    .pad-1 { background: linear-gradient(135deg, #F59E0B, #D97706); }
+    .pad-2 { background: linear-gradient(135deg, #10B981, #059669); }
+    .pad-3 { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+    .pad-4 { background: linear-gradient(135deg, #EC4899, #DB2777); }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-tabs {
+      display: none;
+    }
+
+    /* Animations */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.94); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.08); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-5deg); }
+      75% { transform: translateX(7px) rotate(5deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(340px) rotate(520deg); opacity: 0; }
+    }
+    @keyframes noteBounce {
+      0% { transform: translateY(0) rotate(-6deg); }
+      100% { transform: translateY(-3px) rotate(8deg); }
+    }
+    @keyframes eqJump {
+      0% { height: 6px; }
+      100% { height: 22px; }
+    }
+
+    /* Mobile-First Mode (<= 880px) */
+    @media (max-width: 880px) {
+      .brand-text p,
+      .favorite-pill {
+        display: none;
+      }
+      .page-wrap {
+        padding: 10px 12px calc(86px + env(safe-area-inset-bottom));
+      }
+      .world-switcher {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .world-btn {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 4px;
+        min-height: 62px;
+        padding: 8px 6px;
+        border-radius: 16px;
+      }
+      .world-icon {
+        font-size: 24px;
+      }
+      .world-meta .world-full,
+      .world-meta span {
+        display: none;
+      }
+      .world-meta .world-short {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .panel {
+        padding: 14px;
+        border-radius: 22px;
+      }
+      .main-grid[data-mobile-tab="play"] .heroes-panel,
+      .main-grid[data-mobile-tab="play"] .music-panel {
+        display: none;
+      }
+      .main-grid[data-mobile-tab="heroes"] .play-panel,
+      .main-grid[data-mobile-tab="heroes"] .music-panel {
+        display: none;
+      }
+      .main-grid[data-mobile-tab="music"] .play-panel,
+      .main-grid[data-mobile-tab="music"] .heroes-panel {
+        display: none;
+      }
+      .music-grid {
+        grid-template-columns: 1fr;
+      }
+      .heroes-grid {
+        grid-template-columns: 1fr;
+      }
+      .chess-board {
+        max-width: min(100%, 324px);
+      }
+      .mission-top {
+        margin-bottom: 8px;
+      }
+      .mission-title {
+        font-size: 17px;
+      }
+      .mission-hint-bar {
+        min-height: 44px;
+        font-size: 13px;
+        padding: 8px 11px;
+        margin-bottom: 10px;
+      }
+      .board-stage {
+        margin-bottom: 12px;
+      }
+      .action-btn {
+        min-height: 52px;
+        font-size: 14px;
+        padding: 9px 12px;
+      }
+      .bottom-tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        background: var(--bar-bg);
+        backdrop-filter: blur(16px);
+        border-top: 1.5px solid rgba(255, 255, 255, 0.16);
+      }
+      .tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 56px;
+        border-radius: 16px;
+        border: 1.5px solid transparent;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .tab-btn .tab-ico {
+        font-size: 20px;
+        line-height: 1;
+      }
+      .tab-btn.active {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <div class="brand-badge">♟️</div>
+        <div class="brand-text">
+          <h1>Amir Chess</h1>
+          <p>Выберите мир вместе с Амиром и сыграйте первую миссию</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="favorite-pill" id="favoritePill">🏆 Фаворит не выбран</div>
+        <button type="button" class="icon-pill-btn" id="topMusicBtn" aria-label="Включить или выключить музыку">
+          <span class="note-pulse">🎵</span>
+          <span id="topMusicLabel">Музыка</span>
+        </button>
+        <button type="button" class="icon-pill-btn" id="topVoiceBtn" aria-label="Послушать героя">
+          <span>🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrap">
+    <nav class="world-switcher" aria-label="Выбор концепции мира">
+      <button type="button" class="world-btn active" data-world="dragon" id="btn-world-dragon">
+        <span class="world-fav-tag">★ ВЫБРАНО</span>
+        <span class="world-icon">🐉</span>
+        <span class="world-meta">
+          <strong class="world-full">Королевство Драконьей Доски</strong>
+          <strong class="world-short">Драконы</strong>
+          <span>Сказочное фэнтези и дракончики</span>
+        </span>
+      </button>
+      <button type="button" class="world-btn" data-world="robot" id="btn-world-robot">
+        <span class="world-fav-tag">★ ВЫБРАНО</span>
+        <span class="world-icon">🚀</span>
+        <span class="world-meta">
+          <strong class="world-full">Галактика Звёздных Роботов</strong>
+          <strong class="world-short">Роботы</strong>
+          <span>Космос, мехи и джетпаки</span>
+        </span>
+      </button>
+      <button type="button" class="world-btn" data-world="dino" id="btn-world-dino">
+        <span class="world-fav-tag">★ ВЫБРАНО</span>
+        <span class="world-icon">🦖</span>
+        <span class="world-meta">
+          <strong class="world-full">Остров Дино-Кубиков</strong>
+          <strong class="world-short">Дино</strong>
+          <span>Воксельные джунгли а-ля Minecraft</span>
+        </span>
+      </button>
+    </nav>
+
+    <main class="main-grid" id="mainGrid" data-mobile-tab="play">
+      <!-- Heroes & Story Panel -->
+      <section class="panel heroes-panel" aria-label="Описание мира и герои">
+        <div class="coach-box">
+          <div class="coach-avatar" id="coachAvatar"></div>
+          <div class="coach-content">
+            <h2 id="worldTitle">Королевство Драконьей Доски</h2>
+            <p class="coach-story" id="worldStory"></p>
+            <p class="coach-quote" id="coachQuote"></p>
+            <div class="btn-row">
+              <button type="button" class="action-btn btn-primary" id="speakBtn">🔊 Послушать героя</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-title">
+          <span>⚔️ Команда 6 фигур</span>
+          <span class="section-sub">Нажми на героя для звука!</span>
+        </h3>
+        <div class="heroes-grid" id="heroesGrid"></div>
+      </section>
+
+      <!-- Interactive 4x4 Rook Mission Panel -->
+      <section class="panel play-panel" aria-label="Интерактивная мини-миссия 4 на 4">
+        <div class="mission-top">
+          <h2 class="mission-title">🎯 Ладья и 3 звезды</h2>
+          <div class="star-counter" id="starCounter">⭐ 0 / 3</div>
+        </div>
+
+        <div class="mission-hint-bar" id="missionHint">
+          Нажми на Ладью (или перетяни её), чтобы собрать 3 звезды по прямым линиям!
+        </div>
+
+        <div class="win-banner" id="winBanner">
+          <h3>🎉 Ура! Молодец, Амир!</h3>
+          <p id="winText">Ты собрал все 3 звезды и обошёл препятствие по прямой!</p>
+        </div>
+
+        <div class="board-stage">
+          <div class="chess-board" id="chessBoard" role="grid" aria-label="Шахматная мини-доска 4 на 4"></div>
+          <div class="confetti-layer" id="confettiLayer"></div>
+        </div>
+
+        <div class="board-controls">
+          <button type="button" class="action-btn btn-secondary" id="resetMissionBtn">🔄 Ещё раз</button>
+          <button type="button" class="action-btn btn-primary" id="chooseFavBtn">🏆 Выбрать мир</button>
+        </div>
+      </section>
+
+      <!-- Music Box Panel -->
+      <section class="panel music-panel" aria-label="Музыкальная шкатулка">
+        <div class="music-header">
+          <div class="music-status-wrap">
+            <div class="equalizer" id="musicEqualizer">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+            <div>
+              <h2 class="mission-title" style="margin:0;">🎵 Музыкальная шкатулка</h2>
+              <div class="section-sub" id="musicStatusText">Нажми «Включить музыку» или сделай ход на доске</div>
+            </div>
+          </div>
+          <button type="button" class="action-btn btn-primary" id="toggleMusicMainBtn">▶️ Включить музыку</button>
+        </div>
+
+        <div class="music-grid">
+          <div class="music-subcard">
+            <h4>🎼 Выбери мелодию игры</h4>
+            <div class="track-list">
+              <button type="button" class="track-btn active" data-track="dragon" id="track-dragon">🐉 Сказка Драконов</button>
+              <button type="button" class="track-btn" data-track="robot" id="track-robot">🚀 Космо-Аркада</button>
+              <button type="button" class="track-btn" data-track="dino" id="track-dino">🦖 Ритм Джунглей</button>
+              <button type="button" class="track-btn" data-track="party" id="track-party">🎉 Весёлый Карнавал</button>
+            </div>
+            <div class="mixer-row">
+              <div class="chip-group" aria-label="Громкость музыки">
+                <button type="button" class="chip-btn" data-vol="0.25">🔈 Тихо</button>
+                <button type="button" class="chip-btn active" data-vol="0.55">🔉 Норма</button>
+                <button type="button" class="chip-btn" data-vol="0.88">🔊 Ярко</button>
+              </div>
+              <div class="chip-group" aria-label="Темп музыки">
+                <button type="button" class="chip-btn active" data-tempo="1">🐢 Спокойно</button>
+                <button type="button" class="chip-btn" data-tempo="1.18">🐇 Бодро</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="music-subcard">
+            <h4>🎹 Весёлые звуки — нажимай сам!</h4>
+            <div class="sfx-pads">
+              <button type="button" class="pad-btn pad-1" data-pad="fanfare">🎺 Фанфары</button>
+              <button type="button" class="pad-btn pad-2" data-pad="rain">✨ Звёздный дождь</button>
+              <button type="button" class="pad-btn pad-3" data-pad="horse">🦄 Прыжок Коня</button>
+              <button type="button" class="pad-btn pad-4" data-pad="laugh">😄 Смех героя</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="bottom-tabs" aria-label="Навигация для телефона">
+    <button type="button" class="tab-btn active" data-tab="play" id="tab-play">
+      <span class="tab-ico">🎮</span>
+      <span>Играть</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="heroes" id="tab-heroes">
+      <span class="tab-ico">⚔️</span>
+      <span>Герои</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="music" id="tab-music">
+      <span class="tab-ico">🎵</span>
+      <span>Музыка</span>
+    </button>
+  </nav>
+
+  <div class="floating-drag-piece" id="floatingDrag"></div>
+
+  <script>
+    (function () {
+      const WORLDS = {
+        dragon: {
+          id: 'dragon',
+          name: 'Королевство Драконьей Доски',
+          coachName: 'Дракончик Искорка',
+          themeColor: '#2B1B3D',
+          story: 'Злой Сонный Туман рассыпал королевские звёзды по каменной доске. Помоги отряду друзей собрать искры и разбудить замок!',
+          quote: '«Пш-ш-ш! Привет, Амир! Нажми на Башню-Голема, и она покажет путь к звёздам!»',
+          voiceLine: 'Привет, Амир! Я дракончик Искорка! Нажми на нашу башню, и она соберёт все звёзды по прямой!',
+          theme: {
+            '--bg-grad-start': '#2B1B3D',
+            '--bg-grad-end': '#3E2759',
+            '--cell-light': '#F6E7C8',
+            '--cell-dark': '#B87D4B',
+            '--move-dot': '#32D583',
+            '--capture-ring': '#FF6B4A',
+            '--accent': '#FFD13B',
+            '--accent-text': '#2A1905',
+            '--board-frame': '#5A3820',
+            '--piece-stroke': '#4A2B13',
+            '--piece-fill': '#FFFDF7',
+            '--piece-trim': '#FFD13B',
+            '--bar-bg': 'rgba(26, 15, 42, 0.90)'
+          },
+          heroes: [
+            { key: 'rook', nick: 'Голем-Башня', chess: 'Ладья', power: 'Едет как поезд по прямой — вверх, вниз, влево и вправо!', chant: 'Тук-тук! Еду строго по прямой!' },
+            { key: 'bishop', nick: 'Чародей-Искрочёт', chess: 'Слон', power: 'Скользит наискосок по диагоналям одного цвета.', chant: 'Вжух! Только наискосок по своему цвету!' },
+            { key: 'queen', nick: 'Королева Драконов', chess: 'Ферзь', power: 'Супер-крылья: летит куда угодно — и прямо, и наискосок!', chant: 'Я главная защитница замка!' },
+            { key: 'knight', nick: 'Крылатый Единорог', chess: 'Конь', power: 'Единственный прыгает через стены буквой «Г»!', chant: 'И-го-го! Перепрыгну любую стену!' },
+            { key: 'pawn', nick: 'Драконёнок-Разведчик', chess: 'Пешка', power: 'Шагает на клеточку вперёд, а добычу хватает наискосок.', chant: 'Маленький, но очень смелый!' },
+            { key: 'king', nick: 'Добрый Король Артур', chess: 'Король', power: 'Главный хранитель — шагает на 1 клетку вокруг себя.', chant: 'Берегите меня, друзья!' }
+          ]
+        },
+        robot: {
+          id: 'robot',
+          name: 'Галактика Звёздных Роботов',
+          coachName: 'Бот-Пилот Бип-Боп',
+          themeColor: '#0B132B',
+          story: 'На орбитальной станции «Орион-7» разрядились энерго-кристаллы. Капитан Амир ведёт роботов-помощников, чтобы запустить гипердвигатель!',
+          quote: '«Бип-боп! Навигатор готов, капитан Амир! Веди Лазер-Танк по прямой к кристаллам!»',
+          voiceLine: 'Бип-боп! Привет, капитан Амир! Включай навигатор и собери энерго-кристаллы лазер-танком!',
+          theme: {
+            '--bg-grad-start': '#0B132B',
+            '--bg-grad-end': '#1C2541',
+            '--cell-light': '#D8EEFF',
+            '--cell-dark': '#3A5A8C',
+            '--move-dot': '#00F5A0',
+            '--capture-ring': '#FF5E7E',
+            '--accent': '#FFC83D',
+            '--accent-text': '#0B132B',
+            '--board-frame': '#274060',
+            '--piece-stroke': '#182B49',
+            '--piece-fill': '#FFFFFF',
+            '--piece-trim': '#38BDF8',
+            '--bar-bg': 'rgba(8, 15, 36, 0.90)'
+          },
+          heroes: [
+            { key: 'rook', nick: 'Лазер-Танк «Ровер»', chess: 'Ладья', power: 'Реактивный разгон строго по прямым рельсам палубы!', chant: 'Бип! Реактивный курс по прямой!' },
+            { key: 'bishop', nick: 'Дрон-Сканер «Лучик»', chess: 'Слон', power: 'Летит косым лучом по диагоналям одного цвета.', chant: 'Сканер включён: лечу наискосок!' },
+            { key: 'queen', nick: 'Мега-Мех «Супернова»', chess: 'Ферзь', power: 'Гипер-двигатель: перемещается по прямой и наискосок!', chant: 'Полная мощность гипердвигателя!' },
+            { key: 'knight', nick: 'Джетпак-Хорс', chess: 'Конь', power: 'Включает ранец и перелетает любые роботы буквой «Г»!', chant: 'Турбо-прыжок через палубу!' },
+            { key: 'pawn', nick: 'Мини-Бот «Болтик»', chess: 'Пешка', power: 'Катится вперёд на 1 шаг, а батарейку берёт наискосок.', chant: 'Бип-бип! Заряжаю батарейки!' },
+            { key: 'king', nick: 'Капитан «Ядро»', chess: 'Король', power: 'Хранит реактор станции и шагает на 1 клетку вокруг.', chant: 'Реактор под надёжной защитой!' }
+          ]
+        },
+        dino: {
+          id: 'dino',
+          name: 'Остров Дино-Кубиков',
+          coachName: 'Дино-Рейнджер Рексик',
+          themeColor: '#1B4332',
+          story: 'На солнечном острове из цветных кубиков проснулись добрые динозаврики. Помоги команде пройти полянку и собрать золотой янтарь!',
+          quote: '«Р-р-радость-то какая! Жми на Трицератопса — он проложит дорогу по прямой!»',
+          voiceLine: 'Привет, Амир! Я дино-рейнджер Рексик! Помоги нашему Трицератопсу собрать весь золотой янтарь!',
+          theme: {
+            '--bg-grad-start': '#1B4332',
+            '--bg-grad-end': '#2D6A4F',
+            '--cell-light': '#E9F5B8',
+            '--cell-dark': '#528C4E',
+            '--move-dot': '#7CFF4F',
+            '--capture-ring': '#FF6B35',
+            '--accent': '#FFB703',
+            '--accent-text': '#1B2E0B',
+            '--board-frame': '#3E2723',
+            '--piece-stroke': '#2D4A22',
+            '--piece-fill': '#FFF8E7',
+            '--piece-trim': '#FFB703',
+            '--bar-bg': 'rgba(18, 46, 33, 0.90)'
+          },
+          heroes: [
+            { key: 'rook', nick: 'Трицератопс-Танк', chess: 'Ладья', power: 'Пролом по прямой: несётся как броневик по ровной тропе!', chant: 'Топ-топ! Пробью путь по прямой!' },
+            { key: 'bishop', nick: 'Птеродактиль-Планер', chess: 'Слон', power: 'Планирует на крыльях строго наискосок между деревьями.', chant: 'Вжих! Лечу над джунглями наискосок!' },
+            { key: 'queen', nick: 'Король-Спинозавр', chess: 'Ферзь', power: 'Главный вездеход: бежит и прямо, и по диагонали!', chant: 'Р-р-р! Я самый быстрый на острове!' },
+            { key: 'knight', nick: 'Раптор-Попрыгунчик', chess: 'Конь', power: 'Перепрыгивает овраги и кусты буквой «Г»!', chant: 'Прыг-скок через кубический забор!' },
+            { key: 'pawn', nick: 'Дино-Малыш в скорлупе', chess: 'Пешка', power: 'Топает на 1 кубик вперёд, а вкусный янтарь хватает вбок.', chant: 'Хрум! Вкусный янтарь!' },
+            { key: 'king', nick: 'Вожак-Бронтозавр', chess: 'Король', power: 'Мудрый великан — шагает важно на 1 клетку вокруг себя.', chant: 'Вся стая держится вместе!' }
+          ]
+        }
+      };
+
+      // SVG generators
+      function buildPieceSvg(worldId, pieceKey, size) {
+        const s = size || 44;
+        const fill = 'var(--piece-fill)';
+        const stroke = 'var(--piece-stroke)';
+        const trim = 'var(--piece-trim)';
+        const accent = worldId === 'robot' ? '#38BDF8' : (worldId === 'dino' ? '#8AC926' : '#FF8C42');
+
+        const shapes = {
+          rook: worldId === 'dragon'
+            ? `<rect x="16" y="14" width="32" height="36" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
+               <path d="M14 14h8v-5h6v5h8v-5h6v5h8v8H14z" fill="${trim}" stroke="${stroke}" stroke-width="3"/>
+               <circle cx="26" cy="30" r="3" fill="${stroke}"/><circle cx="38" cy="30" r="3" fill="${stroke}"/>
+               <path d="M27 38q5 4 10 0" fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round"/>
+               <rect x="12" y="48" width="40" height="8" rx="4" fill="${accent}" stroke="${stroke}" stroke-width="3"/>`
+            : worldId === 'robot'
+            ? `<rect x="15" y="16" width="34" height="30" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
+               <line x1="32" y1="16" x2="32" y2="7" stroke="${stroke}" stroke-width="3"/><circle cx="32" cy="7" r="4" fill="${trim}" stroke="${stroke}" stroke-width="2.5"/>
+               <rect x="20" y="23" width="24" height="10" rx="5" fill="${stroke}"/>
+               <circle cx="26" cy="28" r="2.6" fill="${accent}"/><circle cx="38" cy="28" r="2.6" fill="${accent}"/>
+               <rect x="11" y="46" width="42" height="10" rx="5" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`
+            : `<rect x="16" y="16" width="32" height="30" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
+               <polygon points="16,20 9,12 18,13" fill="${trim}" stroke="${stroke}" stroke-width="2.6"/>
+               <polygon points="48,20 55,12 46,13" fill="${trim}" stroke="${stroke}" stroke-width="2.6"/>
+               <rect x="20" y="11" width="24" height="9" rx="2" fill="${accent}" stroke="${stroke}" stroke-width="2.6"/>
+               <rect x="23" y="26" width="5" height="5" fill="${stroke}"/><rect x="36" y="26" width="5" height="5" fill="${stroke}"/>
+               <rect x="13" y="46" width="38" height="9" rx="3" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`,
+
+          bishop: worldId === 'dragon'
+            ? `<path d="M22 48 L32 14 L42 48 Z" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+               <polygon points="20,24 32,8 44,24" fill="${accent}" stroke="${stroke}" stroke-width="3"/>
+               <circle cx="32" cy="8" r="4" fill="${trim}" stroke="${stroke}" stroke-width="2.4"/>
+               <circle cx="28" cy="31" r="2.5" fill="${stroke}"/><circle cx="36" cy="31" r="2.5" fill="${stroke}"/>
+               <rect x="16" y="48" width="32" height="8" rx="4" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`
+            : worldId === 'robot'
+            ? `<polygon points="32,10 49,44 15,44" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+               <circle cx="32" cy="29" r="7" fill="${stroke}"/><circle cx="32" cy="29" r="3.5" fill="${accent}"/>
+               <rect x="14" y="45" width="36" height="9" rx="4.5" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`
+            : `<polygon points="32,12 52,32 42,46 22,46 12,32" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+               <polygon points="10,26 22,22 20,34" fill="${accent}" stroke="${stroke}" stroke-width="2.6"/>
+               <polygon points="54,26 42,22 44,34" fill="${accent}" stroke="${stroke}" stroke-width="2.6"/>
+               <rect x="26" y="24" width="4" height="4" fill="${stroke}"/><rect x="34" y="24" width="4" height="4" fill="${stroke}"/>
+               <rect x="16" y="46" width="32" height="9" rx="3" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`,
+
+          queen: `<path d="M14 20 L22 36 L32 14 L42 36 L50 20 L46 48 L18 48 Z" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+                  <circle cx="14" cy="18" r="4" fill="${trim}" stroke="${stroke}" stroke-width="2.4"/>
+                  <circle cx="32" cy="12" r="4.5" fill="${accent}" stroke="${stroke}" stroke-width="2.4"/>
+                  <circle cx="50" cy="18" r="4" fill="${trim}" stroke="${stroke}" stroke-width="2.4"/>
+                  <circle cx="27" cy="36" r="2.5" fill="${stroke}"/><circle cx="37" cy="36" r="2.5" fill="${stroke}"/>
+                  <rect x="14" y="48" width="36" height="8" rx="4" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`,
+
+          knight: `<path d="M20 48 L22 28 L16 24 L24 12 L38 14 L48 24 L42 30 L34 28 L42 48 Z" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>
+                   <polygon points="24,13 28,6 33,13" fill="${trim}" stroke="${stroke}" stroke-width="2.4"/>
+                   <circle cx="31" cy="20" r="2.6" fill="${stroke}"/>
+                   <path d="M14 28 Q8 22 15 17" fill="none" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>
+                   <rect x="15" y="48" width="34" height="8" rx="4" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`,
+
+          pawn: `<circle cx="32" cy="22" r="11" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
+                 <path d="M22 33 Q32 30 42 33 L45 48 L19 48 Z" fill="${accent}" stroke="${stroke}" stroke-width="3"/>
+                 <circle cx="28" cy="21" r="2.3" fill="${stroke}"/><circle cx="36" cy="21" r="2.3" fill="${stroke}"/>
+                 <path d="M28 26 q4 3 8 0" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+                 <rect x="16" y="48" width="32" height="8" rx="4" fill="${trim}" stroke="${stroke}" stroke-width="3"/>`,
+
+          king: `<rect x="29" y="6" width="6" height="14" rx="2" fill="${trim}" stroke="${stroke}" stroke-width="2.2"/>
+                 <rect x="25" y="10" width="14" height="6" rx="2" fill="${trim}" stroke="${stroke}" stroke-width="2.2"/>
+                 <rect x="18" y="20" width="28" height="28" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
+                 <circle cx="27" cy="31" r="2.6" fill="${stroke}"/><circle cx="37" cy="31" r="2.6" fill="${stroke}"/>
+                 <path d="M27 39 q5 4 10 0" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/>
+                 <rect x="14" y="48" width="36" height="8" rx="4" fill="${accent}" stroke="${stroke}" stroke-width="3"/>`
+        };
+
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${shapes[pieceKey] || shapes.rook}</svg>`;
+      }
+
+      function buildCoachSvg(worldId) {
+        if (worldId === 'dragon') {
+          return `<svg width="50" height="50" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="34" r="20" fill="#FF9F1C" stroke="#4A2B13" stroke-width="3"/>
+            <polygon points="18,18 14,7 26,14" fill="#FFD13B" stroke="#4A2B13" stroke-width="2.5"/>
+            <polygon points="46,18 50,7 38,14" fill="#FFD13B" stroke="#4A2B13" stroke-width="2.5"/>
+            <circle cx="25" cy="31" r="4.5" fill="#FFF" stroke="#4A2B13" stroke-width="2.2"/>
+            <circle cx="39" cy="31" r="4.5" fill="#FFF" stroke="#4A2B13" stroke-width="2.2"/>
+            <circle cx="25" cy="31" r="2" fill="#2B1B3D"/><circle cx="39" cy="31" r="2" fill="#2B1B3D"/>
+            <path d="M26 42 q6 5 12 0" fill="none" stroke="#4A2B13" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (worldId === 'robot') {
+          return `<svg width="50" height="50" viewBox="0 0 64 64" aria-hidden="true">
+            <line x1="32" y1="14" x2="32" y2="6" stroke="#FFF" stroke-width="3"/>
+            <circle cx="32" cy="6" r="4" fill="#FFC83D"/>
+            <rect x="12" y="14" width="40" height="36" rx="14" fill="#E2F1FF" stroke="#182B49" stroke-width="3"/>
+            <rect x="18" y="23" width="28" height="14" rx="7" fill="#182B49"/>
+            <circle cx="26" cy="30" r="3.5" fill="#00F5A0"/><circle cx="38" cy="30" r="3.5" fill="#00F5A0"/>
+            <path d="M26 42 q6 4 12 0" fill="none" stroke="#182B49" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`;
+        }
+        return `<svg width="50" height="50" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="14" y="16" width="36" height="34" rx="8" fill="#8AC926" stroke="#2D4A22" stroke-width="3"/>
+          <rect x="10" y="11" width="44" height="9" rx="4" fill="#FFB703" stroke="#2D4A22" stroke-width="2.6"/>
+          <rect x="21" y="25" width="6" height="6" rx="1" fill="#2D4A22"/>
+          <rect x="37" y="25" width="6" height="6" rx="1" fill="#2D4A22"/>
+          <path d="M24 39 h16" stroke="#2D4A22" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      const STAR_SVG = `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+        <polygon points="32,6 39,23 58,24 43,36 48,55 32,45 16,55 21,36 6,24 25,23" fill="var(--accent)" stroke="#7C4D00" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="5" fill="#FFFDF7" opacity="0.75"/>
+      </svg>`;
+
+      function buildObstacleSvg(worldId) {
+        if (worldId === 'robot') {
+          return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+            <polygon points="16,14 44,10 54,28 46,52 18,50 10,30" fill="#64748B" stroke="#1E293B" stroke-width="3.2"/>
+            <circle cx="26" cy="28" r="5" fill="#475569"/><circle cx="40" cy="38" r="4" fill="#475569"/>
+          </svg>`;
+        }
+        if (worldId === 'dino') {
+          return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+            <polygon points="10,54 24,18 40,18 54,54" fill="#795548" stroke="#3E2723" stroke-width="3"/>
+            <polygon points="24,18 32,26 40,18" fill="#FF5722"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+          <rect x="12" y="16" width="40" height="38" rx="8" fill="#8D99AE" stroke="#2B2D42" stroke-width="3"/>
+          <line x1="12" y1="30" x2="52" y2="30" stroke="#2B2D42" stroke-width="2.5"/>
+          <line x1="32" y1="16" x2="32" y2="30" stroke="#2B2D42" stroke-width="2.5"/>
+          <line x1="22" y1="30" x2="22" y2="54" stroke="#2B2D42" stroke-width="2.5"/>
+        </svg>`;
+      }
+
+      // ================================================================
+      // Polyphonic Web Audio Music Engine & SFX Synthesizer (100% Offline)
+      // ================================================================
+      const TRACKS = {
+        dragon: {
+          name: 'Сказка Драконов',
+          bpm: 106,
+          leadWave: 'triangle',
+          bassWave: 'sine',
+          // 16-step fantasy harp melody (MIDI notes, 0 = rest)
+          lead: [72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 77, 74, 72, 0, 79, 0, 76, 79, 84, 0, 83, 81, 79, 0, 77, 76, 74, 76, 72, 0, 0, 0],
+          bass: [48, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0, 48, 0, 55, 0, 48, 0, 0, 0, 57, 0, 0, 0, 53, 0, 55, 0, 48, 0, 0, 0],
+          chime: [0, 84, 0, 88, 0, 84, 0, 0, 0, 86, 0, 83, 0, 84, 0, 0, 0, 88, 0, 91, 0, 89, 0, 0, 0, 86, 0, 83, 0, 84, 0, 0]
+        },
+        robot: {
+          name: 'Космо-Аркада',
+          bpm: 120,
+          leadWave: 'sine',
+          bassWave: 'triangle',
+          lead: [69, 72, 76, 0, 79, 76, 72, 76, 74, 77, 81, 0, 79, 77, 76, 0, 69, 72, 76, 81, 84, 81, 79, 76, 77, 74, 76, 72, 69, 0, 72, 0],
+          bass: [45, 0, 45, 0, 48, 0, 48, 0, 50, 0, 50, 0, 52, 0, 52, 0, 45, 0, 45, 0, 53, 0, 53, 0, 50, 0, 52, 0, 45, 0, 45, 0],
+          chime: [81, 0, 0, 84, 0, 0, 88, 0, 86, 0, 0, 89, 0, 0, 88, 0, 84, 0, 0, 88, 0, 0, 91, 0, 89, 0, 88, 0, 81, 0, 0, 0]
+        },
+        dino: {
+          name: 'Ритм Джунглей',
+          bpm: 114,
+          leadWave: 'sine',
+          bassWave: 'triangle',
+          lead: [67, 71, 74, 79, 0, 76, 74, 71, 72, 76, 79, 0, 76, 74, 72, 0, 67, 71, 74, 79, 81, 79, 76, 74, 72, 74, 76, 74, 67, 0, 0, 0],
+          bass: [43, 0, 50, 0, 43, 0, 50, 0, 48, 0, 55, 0, 48, 0, 55, 0, 43, 0, 50, 0, 45, 0, 52, 0, 48, 0, 50, 0, 43, 0, 50, 0],
+          chime: [0, 0, 79, 0, 0, 0, 83, 0, 0, 0, 84, 0, 0, 0, 83, 0, 0, 0, 79, 0, 0, 0, 86, 0, 0, 0, 84, 0, 0, 79, 0, 0]
+        },
+        party: {
+          name: 'Весёлый Карнавал',
+          bpm: 126,
+          leadWave: 'triangle',
+          bassWave: 'sine',
+          lead: [72, 74, 76, 79, 84, 0, 79, 76, 77, 79, 81, 0, 79, 76, 74, 0, 72, 74, 76, 79, 84, 86, 84, 81, 79, 77, 76, 74, 72, 0, 72, 0],
+          bass: [48, 0, 55, 0, 48, 0, 55, 0, 53, 0, 60, 0, 55, 0, 55, 0, 48, 0, 55, 0, 57, 0, 60, 0, 55, 0, 55, 0, 48, 0, 48, 0],
+          chime: [84, 0, 88, 0, 91, 0, 88, 0, 89, 0, 93, 0, 91, 0, 86, 0, 84, 0, 88, 0, 96, 0, 91, 0, 89, 0, 86, 0, 84, 0, 0, 0]
+        }
+      };
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      const audioState = {
+        ctx: null,
+        master: null,
+        musicGain: null,
+        sfxGain: null,
+        isPlaying: false,
+        userMuted: false,
+        autoStarted: false,
+        trackId: 'dragon',
+        volume: 0.55,
+        tempoMult: 1,
+        stepIdx: 0,
+        timerId: null
+      };
+
+      function ensureAudio() {
+        try {
+          if (!audioState.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            const ctx = new Ctx();
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -16;
+            comp.ratio.value = 4;
+            const master = ctx.createGain();
+            master.gain.value = 0.9;
+            const musicGain = ctx.createGain();
+            musicGain.gain.value = audioState.volume * 0.42;
+            const sfxGain = ctx.createGain();
+            sfxGain.gain.value = 0.85;
+
+            musicGain.connect(master);
+            sfxGain.connect(master);
+            master.connect(comp);
+            comp.connect(ctx.destination);
+
+            audioState.ctx = ctx;
+            audioState.master = master;
+            audioState.musicGain = musicGain;
+            audioState.sfxGain = sfxGain;
+          }
+          if (audioState.ctx.state === 'suspended') {
+            audioState.ctx.resume().catch(() => {});
+          }
+          return audioState.ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function scheduleNote(freq, dur, wave, vol, targetGain, delaySec) {
+        const ctx = ensureAudio();
+        if (!ctx || !targetGain) return;
+        const start = ctx.currentTime + (delaySec || 0);
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = wave || 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.linearRampToValueAtTime(vol, start + 0.015);
+        env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(env);
+        env.connect(targetGain);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      }
+
+      function scheduleSweep(f1, f2, dur, wave, vol, delaySec) {
+        const ctx = ensureAudio();
+        if (!ctx || !audioState.sfxGain) return;
+        const start = ctx.currentTime + (delaySec || 0);
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = wave || 'sine';
+        osc.frequency.setValueAtTime(f1, start);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), start + dur);
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.linearRampToValueAtTime(vol, start + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(env);
+        env.connect(audioState.sfxGain);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      }
+
+      function tickSequencer() {
+        if (!audioState.isPlaying) return;
+        const tr = TRACKS[audioState.trackId] || TRACKS.dragon;
+        const idx = audioState.stepIdx % tr.lead.length;
+        const stepSec = (60 / (tr.bpm * audioState.tempoMult)) / 2;
+
+        const leadNote = tr.lead[idx];
+        const bassNote = tr.bass[idx];
+        const chimeNote = tr.chime[idx];
+
+        if (leadNote > 0) {
+          scheduleNote(midiToFreq(leadNote), stepSec * 1.15, tr.leadWave, 0.22, audioState.musicGain, 0);
+        }
+        if (bassNote > 0) {
+          scheduleNote(midiToFreq(bassNote), stepSec * 1.5, tr.bassWave, 0.24, audioState.musicGain, 0);
+        }
+        if (chimeNote > 0) {
+          scheduleNote(midiToFreq(chimeNote), stepSec * 0.85, 'sine', 0.11, audioState.musicGain, 0);
+        }
+
+        audioState.stepIdx = (idx + 1) % tr.lead.length;
+        audioState.timerId = setTimeout(tickSequencer, Math.round(stepSec * 1000));
+      }
+
+      function startMusic(isManual) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        if (isManual) audioState.userMuted = false;
+        if (audioState.isPlaying) return;
+        audioState.isPlaying = true;
+        audioState.autoStarted = true;
+        if (audioState.musicGain) {
+          audioState.musicGain.gain.setTargetAtTime(audioState.volume * 0.42, ctx.currentTime, 0.08);
+        }
+        tickSequencer();
+        updateMusicUi();
+      }
+
+      function stopMusic(isManual) {
+        if (isManual) audioState.userMuted = true;
+        audioState.isPlaying = false;
+        if (audioState.timerId) {
+          clearTimeout(audioState.timerId);
+          audioState.timerId = null;
+        }
+        updateMusicUi();
+      }
+
+      function restartMusicTimer() {
+        if (!audioState.isPlaying) return;
+        if (audioState.timerId) clearTimeout(audioState.timerId);
+        tickSequencer();
+      }
+
+      function playSound(kind, param) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const sfx = audioState.sfxGain;
+        if (kind === 'select') {
+          scheduleSweep(390, 560, 0.09, 'sine', 0.22, 0);
+        } else if (kind === 'move') {
+          if (currentWorldId === 'robot') {
+            scheduleSweep(320, 640, 0.09, 'sine', 0.18, 0);
+            scheduleNote(880, 0.07, 'triangle', 0.12, sfx, 0.05);
+          } else if (currentWorldId === 'dino') {
+            scheduleSweep(185, 85, 0.09, 'triangle', 0.26, 0);
+            scheduleNote(330, 0.06, 'sine', 0.12, sfx, 0.03);
+          } else {
+            scheduleSweep(165, 78, 0.08, 'triangle', 0.24, 0);
+            scheduleNote(784, 0.1, 'sine', 0.11, sfx, 0.04);
+          }
+        } else if (kind === 'star') {
+          const base = 523 + ((param || 1) - 1) * 90;
+          scheduleNote(base, 0.14, 'sine', 0.24, sfx, 0);
+          scheduleNote(base * 1.25, 0.15, 'sine', 0.24, sfx, 0.07);
+          scheduleNote(base * 1.5, 0.22, 'triangle', 0.24, sfx, 0.14);
+        } else if (kind === 'oops') {
+          scheduleSweep(270, 170, 0.18, 'triangle', 0.22, 0);
+        } else if (kind === 'win') {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+            scheduleNote(f, 0.26, 'triangle', 0.25, sfx, idx * 0.09);
+          });
+        } else if (kind === 'hero') {
+          const pitches = [440, 493.88, 523.25, 587.33, 659.25, 783.99];
+          const root = pitches[(param || 0) % pitches.length];
+          scheduleNote(root, 0.12, 'triangle', 0.22, sfx, 0);
+          scheduleNote(root * 1.5, 0.18, 'sine', 0.2, sfx, 0.09);
+        } else if (kind === 'pad') {
+          if (param === 'fanfare') {
+            [523, 523, 659, 784, 1046].forEach((f, i) => scheduleNote(f, 0.22, 'triangle', 0.24, sfx, i * 0.09));
+          } else if (param === 'rain') {
+            [1046, 987, 880, 784, 880, 1046, 1174].forEach((f, i) => scheduleNote(f, 0.16, 'sine', 0.18, sfx, i * 0.06));
+          } else if (param === 'horse') {
+            scheduleSweep(260, 620, 0.13, 'triangle', 0.24, 0);
+            scheduleSweep(320, 780, 0.14, 'triangle', 0.24, 0.14);
+          } else if (param === 'laugh') {
+            [480, 560, 480, 640, 760].forEach((f, i) => scheduleNote(f, 0.09, 'sine', 0.22, sfx, i * 0.08));
+          }
+        }
+      }
+
+      function maybeAutoStartMusic() {
+        if (!audioState.userMuted && !audioState.autoStarted && !audioState.isPlaying) {
+          startMusic(false);
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && audioState.isPlaying) {
+          stopMusic(false);
+          audioState.pausedByHide = true;
+        } else if (!document.hidden && audioState.pausedByHide && !audioState.userMuted) {
+          audioState.pausedByHide = false;
+          startMusic(false);
+        }
+      });
+
+      // State
+      const FAV_STORAGE_KEY = 'amir_chess_favorite_world';
+      let currentWorldId = 'dragon';
+      let rookPos = { r: 3, c: 0 };
+      const obstaclePos = { r: 1, c: 0 };
+      let stars = [];
+      let selected = false;
+      let won = false;
+      let dragActive = false;
+
+      // DOM refs
+      const mainGridEl = document.getElementById('mainGrid');
+      const chessBoardEl = document.getElementById('chessBoard');
+      const starCounterEl = document.getElementById('starCounter');
+      const missionHintEl = document.getElementById('missionHint');
+      const winBannerEl = document.getElementById('winBanner');
+      const winTextEl = document.getElementById('winText');
+      const confettiLayerEl = document.getElementById('confettiLayer');
+      const floatingDragEl = document.getElementById('floatingDrag');
+      const favoritePillEl = document.getElementById('favoritePill');
+      const topMusicBtn = document.getElementById('topMusicBtn');
+      const topMusicLabel = document.getElementById('topMusicLabel');
+      const toggleMusicMainBtn = document.getElementById('toggleMusicMainBtn');
+      const musicEqualizerEl = document.getElementById('musicEqualizer');
+      const musicStatusTextEl = document.getElementById('musicStatusText');
+      const themeColorMeta = document.getElementById('themeColorMeta');
+
+      function updateMusicUi() {
+        const active = audioState.isPlaying;
+        topMusicBtn.classList.toggle('playing', active);
+        topMusicLabel.textContent = active ? 'Играет' : 'Музыка';
+        toggleMusicMainBtn.textContent = active ? '⏸️ Пауза музыки' : '▶️ Включить музыку';
+        musicEqualizerEl.classList.toggle('active', active);
+        const trackName = (TRACKS[audioState.trackId] || TRACKS.dragon).name;
+        musicStatusTextEl.textContent = active
+          ? `Сейчас играет: ${trackName}`
+          : 'Нажми «Включить музыку» или сделай ход на доске';
+
+        document.querySelectorAll('.track-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.track === audioState.trackId);
+        });
+      }
+
+      function applyTheme(worldId) {
+        const world = WORLDS[worldId];
+        Object.entries(world.theme).forEach(([k, v]) => {
+          document.documentElement.style.setProperty(k, v);
+        });
+        if (themeColorMeta) themeColorMeta.setAttribute('content', world.themeColor);
+      }
+
+      function speakText(text) {
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ru-RU';
+            utter.rate = 0.96;
+            utter.pitch = 1.08;
+            window.speechSynthesis.speak(utter);
+          } catch (_) {}
+        }
+      }
+
+      function renderWorldDetails() {
+        const w = WORLDS[currentWorldId];
+        document.getElementById('coachAvatar').innerHTML = buildCoachSvg(currentWorldId);
+        document.getElementById('worldTitle').textContent = w.name;
+        document.getElementById('worldStory').textContent = w.story;
+        document.getElementById('coachQuote').textContent = `${w.coachName}: ${w.quote}`;
+
+        const grid = document.getElementById('heroesGrid');
+        grid.innerHTML = w.heroes.map((h, idx) => `
+          <button type="button" class="hero-card" data-hero-idx="${idx}">
+            <div class="hero-svg-box">${buildPieceSvg(currentWorldId, h.key, 40)}</div>
+            <div class="hero-info">
+              <h3>${h.nick}</h3>
+              <div class="chess-name">Фигура: ${h.chess}</div>
+              <p>${h.power}</p>
+            </div>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.hero-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const idx = Number(card.dataset.heroIdx);
+            const hero = w.heroes[idx];
+            maybeAutoStartMusic();
+            playSound('hero', idx);
+            document.getElementById('coachQuote').textContent = `${hero.nick}: «${hero.chant}»`;
+            card.classList.add('singing');
+            setTimeout(() => card.classList.remove('singing'), 450);
+          });
+        });
+
+        document.querySelectorAll('.world-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.world === currentWorldId);
+        });
+      }
+
+      function updateFavoriteUi() {
+        let fav = null;
+        try {
+          fav = localStorage.getItem(FAV_STORAGE_KEY);
+        } catch (_) {}
+        document.querySelectorAll('.world-btn').forEach(btn => {
+          btn.classList.toggle('is-fav', btn.dataset.world === fav);
+        });
+        if (fav && WORLDS[fav]) {
+          favoritePillEl.textContent = `🏆 Фаворит: ${WORLDS[fav].name}`;
+        } else {
+          favoritePillEl.textContent = '🏆 Фаворит не выбран';
+        }
+      }
+
+      function resetMission() {
+        rookPos = { r: 3, c: 0 };
+        stars = [
+          { r: 3, c: 3 },
+          { r: 0, c: 3 },
+          { r: 0, c: 0 }
+        ];
+        selected = false;
+        won = false;
+        winBannerEl.classList.remove('visible');
+        confettiLayerEl.innerHTML = '';
+        starCounterEl.textContent = '⭐ 0 / 3';
+        missionHintEl.textContent = 'Нажми на Ладью (или перетяни её), чтобы собрать 3 звезды по прямым линиям!';
+        renderBoard();
+      }
+
+      function getLegalRookMoves() {
+        const moves = [];
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          let nr = rookPos.r + dr;
+          let nc = rookPos.c + dc;
+          while (nr >= 0 && nr < 4 && nc >= 0 && nc < 4) {
+            if (nr === obstaclePos.r && nc === obstaclePos.c) break;
+            moves.push({ r: nr, c: nc });
+            nr += dr;
+            nc += dc;
+          }
+        }
+        return moves;
+      }
+
+      function spawnConfetti() {
+        const colors = ['#FFD13B', '#32D583', '#FF6B4A', '#38BDF8', '#FFFFFF'];
+        confettiLayerEl.innerHTML = '';
+        for (let i = 0; i < 34; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 96}%`;
+          piece.style.top = `${Math.random() * 20}px`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = `${Math.random() * 0.35}s`;
+          confettiLayerEl.appendChild(piece);
+        }
+      }
+
+      function moveRookTo(r, c) {
+        const legal = getLegalRookMoves();
+        const isLegal = legal.some(m => m.r === r && m.c === c);
+        if (!isLegal) {
+          playSound('oops');
+          const token = chessBoardEl.querySelector('.piece-token');
+          if (token) {
+            token.classList.remove('wiggle');
+            void token.offsetWidth;
+            token.classList.add('wiggle');
+          }
+          if (r === obstaclePos.r && c === obstaclePos.c) {
+            missionHintEl.textContent = 'Ой! Через препятствие перепрыгнуть нельзя — Ладья объезжает его по кругу!';
+          } else if (r === 0 && c === 0 && rookPos.c === 0 && rookPos.r > 1) {
+            missionHintEl.textContent = 'Путь вверх закрыт стеной! Попробуй сначала пойти направо к звезде.';
+          } else {
+            missionHintEl.textContent = 'Ой! Ладья ходит только по прямой (как поезд по рельсам). Выбери зелёный кружочек!';
+          }
+          return false;
+        }
+
+        rookPos = { r, c };
+        selected = false;
+
+        const hitIdx = stars.findIndex(st => st.r === r && st.c === c);
+        if (hitIdx !== -1) {
+          stars.splice(hitIdx, 1);
+          const collected = 3 - stars.length;
+          starCounterEl.textContent = `⭐ ${collected} / 3`;
+          if (stars.length === 0) {
+            won = true;
+            playSound('win');
+            spawnConfetti();
+            winTextEl.textContent = `Отлично! В мире «${WORLDS[currentWorldId].name}» все 3 звезды собраны!`;
+            winBannerEl.classList.add('visible');
+            missionHintEl.textContent = 'Миссия выполнена! Можно сыграть ещё раз или выбрать этот мир.';
+          } else {
+            playSound('star', collected);
+            missionHintEl.textContent = `Класс! Осталось собрать звёзд: ${stars.length}. Нажми на Ладью для следующего хода!`;
+          }
+        } else {
+          playSound('move');
+          missionHintEl.textContent = 'Отличный шаг! Теперь нажми на Ладью и забери следующую звезду.';
+        }
+        renderBoard();
+        return true;
+      }
+
+      function renderBoard() {
+        const legal = selected && !won ? getLegalRookMoves() : [];
+        chessBoardEl.innerHTML = '';
+
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            const sq = document.createElement('div');
+            sq.className = `square ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+            sq.dataset.r = String(r);
+            sq.dataset.c = String(c);
+
+            const isRook = rookPos.r === r && rookPos.c === c;
+            const isObstacle = obstaclePos.r === r && obstaclePos.c === c;
+            const hasStar = stars.some(st => st.r === r && st.c === c);
+            const isLegalTarget = legal.some(m => m.r === r && m.c === c);
+
+            if (isRook && selected) sq.classList.add('selected');
+
+            if (isObstacle) {
+              const obs = document.createElement('div');
+              obs.className = 'obstacle-token';
+              obs.innerHTML = buildObstacleSvg(currentWorldId);
+              sq.appendChild(obs);
+            }
+
+            if (hasStar) {
+              const stEl = document.createElement('div');
+              stEl.className = 'star-token';
+              stEl.innerHTML = STAR_SVG;
+              sq.appendChild(stEl);
+            }
+
+            if (isLegalTarget) {
+              const dot = document.createElement('div');
+              dot.className = `move-indicator ${hasStar ? 'star-target' : ''}`;
+              sq.appendChild(dot);
+            }
+
+            if (isRook) {
+              const pieceEl = document.createElement('div');
+              pieceEl.className = `piece-token ${selected ? 'selected' : ''}`;
+              pieceEl.innerHTML = buildPieceSvg(currentWorldId, 'rook', 58);
+              pieceEl.setAttribute('aria-label', 'Ладья');
+              sq.appendChild(pieceEl);
+            }
+
+            sq.addEventListener('click', () => {
+              maybeAutoStartMusic();
+              if (won || dragActive) return;
+              if (isRook) {
+                selected = !selected;
+                playSound('select');
+                if (selected) {
+                  missionHintEl.textContent = 'Зелёные кружки показывают, куда может поехать Ладья! Нажми на нужную клетку.';
+                }
+                renderBoard();
+              } else if (selected) {
+                moveRookTo(r, c);
+              } else {
+                playSound('select');
+                selected = true;
+                missionHintEl.textContent = 'Сначала выбрали Ладью — теперь жми на любой зелёный кружочек или звезду!';
+                renderBoard();
+              }
+            });
+
+            chessBoardEl.appendChild(sq);
+          }
+        }
+      }
+
+      // Pointer drag-and-drop with finger offset on touch
+      let startX = 0;
+      let startY = 0;
+      let pointerDownOnRook = false;
+      let isTouchPointer = false;
+
+      chessBoardEl.addEventListener('pointerdown', (e) => {
+        if (won) return;
+        const sq = e.target.closest('.square');
+        if (!sq) return;
+        const r = Number(sq.dataset.r);
+        const c = Number(sq.dataset.c);
+        if (r === rookPos.r && c === rookPos.c) {
+          pointerDownOnRook = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          isTouchPointer = e.pointerType === 'touch';
+          ensureAudio();
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!pointerDownOnRook) return;
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        if (dist > 10 && !dragActive) {
+          dragActive = true;
+          selected = true;
+          maybeAutoStartMusic();
+          renderBoard();
+          floatingDragEl.innerHTML = buildPieceSvg(currentWorldId, 'rook', 64);
+          floatingDragEl.style.display = 'block';
+        }
+        if (dragActive) {
+          const offsetY = isTouchPointer ? -48 : 0;
+          floatingDragEl.style.left = `${e.clientX}px`;
+          floatingDragEl.style.top = `${e.clientY + offsetY}px`;
+          document.querySelectorAll('.square.drag-over').forEach(el => el.classList.remove('drag-over'));
+          const under = document.elementFromPoint(e.clientX, e.clientY + offsetY);
+          const sq = under ? under.closest('.square') : null;
+          if (sq) sq.classList.add('drag-over');
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!pointerDownOnRook) return;
+        pointerDownOnRook = false;
+        if (dragActive) {
+          const offsetY = isTouchPointer ? -48 : 0;
+          floatingDragEl.style.display = 'none';
+          document.querySelectorAll('.square.drag-over').forEach(el => el.classList.remove('drag-over'));
+          const under = document.elementFromPoint(e.clientX, e.clientY + offsetY);
+          const sq = under ? under.closest('.square') : null;
+          if (sq) {
+            const tr = Number(sq.dataset.r);
+            const tc = Number(sq.dataset.c);
+            if (!(tr === rookPos.r && tc === rookPos.c)) {
+              moveRookTo(tr, tc);
+            }
+          }
+          setTimeout(() => { dragActive = false; }, 30);
+        }
+      });
+
+      // World Switcher
+      document.querySelectorAll('.world-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentWorldId = btn.dataset.world;
+          audioState.trackId = currentWorldId;
+          maybeAutoStartMusic();
+          playSound('select');
+          applyTheme(currentWorldId);
+          renderWorldDetails();
+          renderBoard();
+          updateMusicUi();
+          restartMusicTimer();
+        });
+      });
+
+      // Speech Buttons
+      function triggerCoachVoice() {
+        maybeAutoStartMusic();
+        playSound('star', 2);
+        speakText(WORLDS[currentWorldId].voiceLine);
+      }
+      document.getElementById('speakBtn').addEventListener('click', triggerCoachVoice);
+      document.getElementById('topVoiceBtn').addEventListener('click', triggerCoachVoice);
+
+      // Music Controls
+      function toggleMusic() {
+        if (audioState.isPlaying) stopMusic(true);
+        else startMusic(true);
+      }
+      topMusicBtn.addEventListener('click', toggleMusic);
+      toggleMusicMainBtn.addEventListener('click', toggleMusic);
+
+      document.querySelectorAll('.track-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audioState.trackId = btn.dataset.track;
+          audioState.stepIdx = 0;
+          startMusic(true);
+          restartMusicTimer();
+          updateMusicUi();
+        });
+      });
+
+      document.querySelectorAll('[data-vol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audioState.volume = Number(btn.dataset.vol);
+          document.querySelectorAll('[data-vol]').forEach(b => b.classList.toggle('active', b === btn));
+          const ctx = ensureAudio();
+          if (ctx && audioState.musicGain) {
+            audioState.musicGain.gain.setTargetAtTime(audioState.volume * 0.42, ctx.currentTime, 0.05);
+          }
+          playSound('select');
+        });
+      });
+
+      document.querySelectorAll('[data-tempo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audioState.tempoMult = Number(btn.dataset.tempo);
+          document.querySelectorAll('[data-tempo]').forEach(b => b.classList.toggle('active', b === btn));
+          restartMusicTimer();
+          playSound('select');
+        });
+      });
+
+      document.querySelectorAll('[data-pad]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSound('pad', btn.dataset.pad);
+        });
+      });
+
+      // Mobile Bottom Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          mainGridEl.dataset.mobileTab = tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          playSound('select');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Mission Reset & Favorite
+      document.getElementById('resetMissionBtn').addEventListener('click', () => {
+        maybeAutoStartMusic();
+        playSound('select');
+        resetMission();
+      });
+
+      document.getElementById('chooseFavBtn').addEventListener('click', () => {
+        maybeAutoStartMusic();
+        playSound('win');
+        try {
+          localStorage.setItem(FAV_STORAGE_KEY, currentWorldId);
+        } catch (_) {}
+        updateFavoriteUi();
+        missionHintEl.textContent = `🏆 Отлично! Мир «${WORLDS[currentWorldId].name}» выбран фаворитом для Этапа 2!`;
+      });
+
+      // Init
+      applyTheme(currentWorldId);
+      renderWorldDetails();
+      updateFavoriteUi();
+      updateMusicUi();
+      resetMission();
+    })();
+  </script>
+</body>
+</html>

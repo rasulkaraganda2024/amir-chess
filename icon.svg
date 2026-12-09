@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B1B3D" />
+      <stop offset="100%" stop-color="#4A2D6E" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE57F" />
+      <stop offset="100%" stop-color="#FFB300" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#FFD13B" stroke-width="10" opacity="0.55" />
+  <path d="M168 156 h48 v-36 h40 v36 h40 v-36 h40 v36 h48 v48 h-216 z" fill="url(#goldGrad)" stroke="#4A2B13" stroke-width="12" stroke-linejoin="round" />
+  <rect x="176" y="204" width="160" height="176" rx="18" fill="#FFFDF7" stroke="#4A2B13" stroke-width="12" />
+  <circle cx="226" cy="274" r="14" fill="#4A2B13" />
+  <circle cx="286" cy="274" r="14" fill="#4A2B13" />
+  <path d="M226 322 q30 24 60 0" fill="none" stroke="#4A2B13" stroke-width="12" stroke-linecap="round" />
+  <rect x="144" y="380" width="224" height="44" rx="22" fill="#FF8C42" stroke="#4A2B13" stroke-width="12" />
+  <polygon points="402,92 414,120 444,122 420,141 428,170 402,154 376,170 384,141 360,122 390,120" fill="#FFD13B" stroke="#4A2B13" stroke-width="6" stroke-linejoin="round" />
+</svg>
