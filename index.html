@@ -9,16 +9,16 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta property="og:title" content="Amir Chess — Сказочная 2.5D шахматная игра" />
-  <meta property="og:description" content="Весёлая мобильная 2.5D-игра для детей 6–8 лет с нуля: сказочные герои в стиле Pixar, живые анимации, мини-доска 4×4 и музыка." />
+  <meta property="og:title" content="Amir Chess — Живой мультфильм 2.5D!" />
+  <meta property="og:description" content="Весёлая мобильная 2.5D-игра для детей 6–8 лет: Гоблин-Шутник, живые эмоции Дракончика, прыжки Коня, сценки взятия и музыка." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rasulkaraganda2024.github.io/amir-chess/" />
-  <title>Amir Chess — Сказочный 2.5D мир!</title>
+  <title>Amir Chess — Живой 2.5D мультфильм!</title>
   <style>
     :root {
       --bg-grad-start: #2B1B3D;
       --bg-grad-end: #3E2759;
-      --card-bg: rgba(25, 16, 40, 0.72);
+      --card-bg: rgba(25, 16, 40, 0.74);
       --card-border: rgba(255, 225, 150, 0.24);
       --text-main: #FFFDF7;
       --text-muted: #EFE1FA;
@@ -32,7 +32,7 @@
       --piece-stroke: #4A2B13;
       --piece-fill: #FFFDF7;
       --piece-trim: #FFD13B;
-      --bar-bg: rgba(22, 13, 36, 0.90);
+      --bar-bg: rgba(22, 13, 36, 0.92);
       --shadow: 0 18px 40px rgba(0, 0, 0, 0.44);
     }
 
@@ -83,10 +83,7 @@
         linear-gradient(180deg, rgba(22, 13, 36, 0.48) 0%, rgba(22, 13, 36, 0.28) 45%, rgba(22, 13, 36, 0.76) 100%);
     }
 
-    .fireflies-layer {
-      position: absolute;
-      inset: 0;
-    }
+    .fireflies-layer { position: absolute; inset: 0; }
 
     .firefly {
       position: absolute;
@@ -124,12 +121,7 @@
       gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     .brand-badge {
       width: 44px;
@@ -154,18 +146,9 @@
       text-overflow: ellipsis;
     }
 
-    .brand-text p {
-      margin: 2px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
+    .brand-text p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .favorite-pill {
       display: inline-flex;
@@ -210,9 +193,7 @@
     }
 
     .note-pulse { display: inline-block; }
-    .icon-pill-btn.playing .note-pulse {
-      animation: noteBounce 0.75s ease-in-out infinite alternate;
-    }
+    .icon-pill-btn.playing .note-pulse { animation: noteBounce 0.75s ease-in-out infinite alternate; }
 
     .page-wrap {
       position: relative;
@@ -309,8 +290,8 @@
     }
 
     .coach-avatar {
-      width: 72px;
-      height: 72px;
+      width: 74px;
+      height: 74px;
       border-radius: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(255, 215, 110, 0.28), rgba(25, 15, 42, 0.7));
       display: grid;
@@ -326,6 +307,11 @@
       object-fit: contain;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
       animation: breathe25d 2.8s ease-in-out infinite;
+    }
+
+    .coach-avatar.mood-pop img,
+    .hint-coach-mini.mood-pop {
+      animation: moodPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .coach-content h2 { margin: 0 0 5px; font-size: 18px; color: var(--accent); }
@@ -466,12 +452,17 @@
       gap: 6px;
       padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.34);
       border: 2px solid var(--accent);
       font-size: 16px;
       font-weight: 900;
       color: var(--accent);
       flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .star-counter.counter-pop {
+      animation: counterPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     /* Hero Switcher (Rook vs Knight) */
@@ -509,21 +500,17 @@
       box-shadow: 0 0 0 2px rgba(255, 209, 59, 0.2);
     }
 
-    .hero-pick-thumb {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
-    }
+    .hero-pick-thumb { width: 30px; height: 30px; object-fit: contain; }
 
     .mission-hint-bar {
-      min-height: 48px;
+      min-height: 52px;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 13px;
-      border-radius: 15px;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.30);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       font-size: 14px;
       font-weight: 700;
       line-height: 1.32;
@@ -531,12 +518,13 @@
     }
 
     .hint-coach-mini {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       object-fit: contain;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 215, 110, 0.16);
+      border: 1.5px solid rgba(255, 209, 59, 0.5);
     }
 
     .board-stage {
@@ -563,6 +551,10 @@
       user-select: none;
     }
 
+    .chess-board.board-shake {
+      animation: boardShake 0.28s ease;
+    }
+
     .square {
       position: relative;
       display: grid;
@@ -584,6 +576,17 @@
       filter: brightness(1.08);
     }
 
+    /* Golden Trail Flash */
+    .trail-flash {
+      position: absolute;
+      inset: 6px;
+      border-radius: 12px;
+      background: radial-gradient(circle, rgba(255, 225, 110, 0.68) 0%, rgba(255, 195, 50, 0) 75%);
+      pointer-events: none;
+      z-index: 1;
+      animation: trailFade 0.55s ease-out forwards;
+    }
+
     .move-indicator {
       position: absolute;
       width: 36%;
@@ -593,7 +596,7 @@
       box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(0, 0, 0, 0.25);
       pointer-events: none;
       animation: pulseDot 1.3s ease-in-out infinite;
-      z-index: 3;
+      z-index: 6;
     }
 
     .move-indicator.star-target {
@@ -612,7 +615,6 @@
       display: grid;
       place-items: center;
       z-index: 5;
-      cursor: grab;
       pointer-events: none;
     }
 
@@ -646,10 +648,7 @@
       filter: drop-shadow(0 5px 6px rgba(24, 12, 6, 0.35));
     }
 
-    .piece-token.selected .piece-shadow {
-      transform: scale(0.76);
-      opacity: 0.45;
-    }
+    .piece-token.selected .piece-shadow { transform: scale(0.76); opacity: 0.45; }
 
     .piece-token.selected .piece-sprite-wrap {
       animation: none;
@@ -657,8 +656,33 @@
       filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.42));
     }
 
-    .piece-token.wiggle .piece-sprite-wrap {
-      animation: wiggle 0.34s ease;
+    .piece-token.wiggle .piece-sprite-wrap { animation: wiggle 0.34s ease; }
+
+    .piece-token.idle-hop .piece-sprite-wrap { animation: idleHop 0.7s ease; }
+
+    .piece-token.win-dance .piece-sprite-wrap {
+      animation: winDance 0.85s ease-in-out infinite;
+    }
+
+    /* Goblin Trickster on board */
+    .goblin-token {
+      position: relative;
+      width: 88%;
+      height: 88%;
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .goblin-sprite-wrap {
+      position: relative;
+      width: 92%;
+      height: 92%;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      animation: goblinTease 2.2s ease-in-out infinite;
     }
 
     .star-token {
@@ -667,6 +691,15 @@
       z-index: 2;
       pointer-events: none;
       animation: floatStar 2.1s ease-in-out infinite;
+    }
+
+    .star-token.guarded-corner {
+      position: absolute;
+      top: 4%;
+      right: 4%;
+      width: 34%;
+      height: 34%;
+      z-index: 3;
     }
 
     .star-token img {
@@ -690,7 +723,19 @@
       filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.38));
     }
 
-    /* Spark Burst on Landing */
+    /* Cartoon FX: Dust puffs, Spark burst, Comic Popups, Goblin Knock-out, Flying Star */
+    .dust-puff {
+      position: absolute;
+      bottom: 8%;
+      width: 18px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 245, 224, 0.85);
+      pointer-events: none;
+      z-index: 7;
+      animation: dustOut 0.45s ease-out forwards;
+    }
+
     .spark-burst {
       position: absolute;
       width: 18px;
@@ -700,6 +745,52 @@
       pointer-events: none;
       z-index: 8;
       animation: sparkRing 0.45s ease-out forwards;
+    }
+
+    .comic-pop {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFE066 0%, #FF6B4A 100%);
+      color: #FFFDF7;
+      font-size: 13px;
+      font-weight: 900;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+      border: 2px solid #FFFDF7;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 15;
+      animation: comicFloat 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .goblin-fly-ko {
+      position: fixed;
+      width: 78px;
+      height: 78px;
+      pointer-events: none;
+      z-index: 995;
+      transform: translate(-50%, -50%);
+      animation: goblinKnockout 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .goblin-fly-ko img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .flying-star-fx {
+      position: fixed;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      z-index: 998;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 12px #FFD13B);
     }
 
     .floating-drag-piece {
@@ -713,11 +804,7 @@
       display: none;
     }
 
-    .floating-drag-piece img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
+    .floating-drag-piece img { width: 100%; height: 100%; object-fit: contain; }
 
     /* Win Banner */
     .win-banner {
@@ -776,13 +863,7 @@
       background: rgba(0, 0, 0, 0.32);
     }
 
-    .eq-bar {
-      width: 5px;
-      height: 6px;
-      border-radius: 3px;
-      background: var(--accent);
-      transition: height 0.2s ease;
-    }
+    .eq-bar { width: 5px; height: 6px; border-radius: 3px; background: var(--accent); transition: height 0.2s ease; }
 
     .equalizer.active .eq-bar:nth-child(1) { animation: eqJump 0.55s ease-in-out infinite alternate; }
     .equalizer.active .eq-bar:nth-child(2) { animation: eqJump 0.42s 0.15s ease-in-out infinite alternate; }
@@ -880,7 +961,7 @@
     /* Mobile Bottom Tab Bar */
     .bottom-tabs { display: none; }
 
-    /* Animations */
+    /* Keyframes */
     @keyframes bgDrift {
       0% { transform: scale(1.02) translate(0, 0); }
       100% { transform: scale(1.06) translate(-1.2%, -0.8%); }
@@ -892,6 +973,56 @@
     @keyframes breathe25d {
       0%, 100% { transform: translateY(0) scale(1, 1); }
       50% { transform: translateY(-2.5px) scale(0.985, 1.035); }
+    }
+    @keyframes goblinTease {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-4px) rotate(4deg); }
+    }
+    @keyframes idleHop {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(2px) scale(1.08, 0.9); }
+      55% { transform: translateY(-10px) scale(0.95, 1.08) rotate(-4deg); }
+      80% { transform: translateY(2px) scale(1.05, 0.95); }
+    }
+    @keyframes winDance {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      25% { transform: translateY(-10px) rotate(6deg) scale(1.08); }
+      50% { transform: translateY(0) rotate(-6deg) scale(1); }
+      75% { transform: translateY(-10px) rotate(6deg) scale(1.08); }
+    }
+    @keyframes moodPop {
+      0% { transform: scale(0.82); }
+      50% { transform: scale(1.18) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    @keyframes counterPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 2px); }
+      50% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, 2px); }
+    }
+    @keyframes trailFade {
+      0% { opacity: 0.95; transform: scale(0.92); }
+      100% { opacity: 0; transform: scale(1.06); }
+    }
+    @keyframes dustOut {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0.9; }
+      100% { transform: translate(var(--dx, 14px), -14px) scale(1.6); opacity: 0; }
+    }
+    @keyframes comicFloat {
+      0% { transform: translate(-50%, 6px) scale(0.5); opacity: 0; }
+      25% { transform: translate(-50%, -12px) scale(1.12); opacity: 1; }
+      100% { transform: translate(-50%, -36px) scale(0.96); opacity: 0; }
+    }
+    @keyframes goblinKnockout {
+      0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+      35% { transform: translate(-20%, -140%) scale(1.15) rotate(210deg); opacity: 1; }
+      100% { transform: translate(35%, -260%) scale(0.3) rotate(560deg); opacity: 0; }
     }
     @keyframes sparkRing {
       0% { transform: scale(0.4); opacity: 1; }
@@ -961,7 +1092,7 @@
       .mission-title { font-size: 16px; }
       .hero-switch-bar { margin-bottom: 8px; }
       .hero-pick-btn { min-height: 46px; font-size: 13px; }
-      .mission-hint-bar { min-height: 44px; font-size: 13px; padding: 7px 10px; margin-bottom: 10px; }
+      .mission-hint-bar { min-height: 48px; font-size: 13px; padding: 7px 10px; margin-bottom: 10px; }
       .board-stage { margin-bottom: 10px; }
       .action-btn { min-height: 50px; font-size: 14px; padding: 8px 12px; }
       .bottom-tabs {
@@ -1018,7 +1149,7 @@
         <div class="brand-badge">♟️</div>
         <div class="brand-text">
           <h1>Amir Chess 2.5D</h1>
-          <p>Сказочный Золотой эталон: Ладья, Конь-прыгун и музыка</p>
+          <p>Живой мультфильм: Гоблин-Шутник, эмоции и музыка</p>
         </div>
       </div>
 
@@ -1091,7 +1222,7 @@
       <!-- Interactive 2.5D 4x4 Mission Panel -->
       <section class="panel play-panel" aria-label="Интерактивная мини-миссия 4 на 4">
         <div class="mission-top">
-          <h2 class="mission-title">🎯 Собери 3 звезды!</h2>
+          <h2 class="mission-title">🎯 Выбей Гоблина и собери звёзды!</h2>
           <div class="star-counter" id="starCounter">⭐ 0 / 3</div>
         </div>
 
@@ -1107,8 +1238,8 @@
         </div>
 
         <div class="mission-hint-bar" id="missionHintBar">
-          <img src="assets/phase2a/coach_iskorka.webp" alt="" class="hint-coach-mini" id="hintCoachImg" />
-          <span id="missionHint">Нажми на Ладью (или переключи на Коня), чтобы собрать все 3 звезды!</span>
+          <img src="assets/phase2a/coach_iskorka.webp" alt="Дракончик Искорка" class="hint-coach-mini" id="hintCoachImg" />
+          <span id="missionHint">Собери звёзды и выбей смешного Гоблина-Шутника с верхней клетки!</span>
         </div>
 
         <div class="win-banner" id="winBanner">
@@ -1204,7 +1335,10 @@
       const SPRITES_25D = {
         rook: 'assets/phase2a/w_rook.webp',
         knight: 'assets/phase2a/w_knight.webp',
-        coach: 'assets/phase2a/coach_iskorka.webp',
+        goblin: 'assets/phase2a/b_goblin_guard.webp',
+        coachNormal: 'assets/phase2a/coach_iskorka.webp',
+        coachHappy: 'assets/phase2a/coach_iskorka_happy.webp',
+        coachOops: 'assets/phase2a/coach_iskorka_oops.webp',
         star: 'assets/phase2a/prop_star.webp',
         wall: 'assets/phase2a/prop_wall.webp'
       };
@@ -1215,9 +1349,9 @@
           name: 'Королевство Драконьей Доски',
           coachName: 'Дракончик Искорка',
           themeColor: '#2B1B3D',
-          story: 'Злой Сонный Туман рассыпал королевские звёзды по каменной доске. Помоги Голему-Башне и Крылатому Коню собрать искры и разбудить замок!',
+          story: 'Хитрый Гоблин-Шутник спрятал одну из золотых звёзд за своим щитом! Помоги Голему-Башне и Крылатому Коню выбить шутника и забрать все сокровища!',
           quote: '«Пш-ш-ш! Привет, Амир! Выбирай Ладью или Коня-прыгуна — и вперёд за звёздами!»',
-          voiceLine: 'Привет, Амир! Я дракончик Искорка! Попробуй походить Ладьёй по прямой или перепрыгнуть башню Крылатым Конём!',
+          voiceLine: 'Привет, Амир! Я дракончик Искорка! Выбей смешного гоблина-шутника и забери все три звезды!',
           theme: {
             '--bg-grad-start': '#2B1B3D',
             '--bg-grad-end': '#3E2759',
@@ -1231,14 +1365,14 @@
             '--piece-stroke': '#4A2B13',
             '--piece-fill': '#FFFDF7',
             '--piece-trim': '#FFD13B',
-            '--bar-bg': 'rgba(22, 13, 36, 0.90)'
+            '--bar-bg': 'rgba(22, 13, 36, 0.92)'
           },
           heroes: [
-            { key: 'rook', nick: 'Голем-Башня', chess: 'Ладья', sprite25d: SPRITES_25D.rook, power: 'Едет как поезд по прямой — вверх, вниз, влево и вправо!', chant: 'Тук-тук! Еду строго по прямой!' },
-            { key: 'knight', nick: 'Крылатый Скакун', chess: 'Конь', sprite25d: SPRITES_25D.knight, power: 'Единственный перепрыгивает стены буквой «Г»!', chant: 'И-го-го! Перепрыгну любую башню!' },
+            { key: 'rook', nick: 'Голем-Башня', chess: 'Ладья', sprite25d: SPRITES_25D.rook, power: 'Едет как поезд по прямой — и даже встряхивает доску!', chant: 'Тук-бум! Мощный таран по прямой!' },
+            { key: 'knight', nick: 'Крылатый Скакун', chess: 'Конь', sprite25d: SPRITES_25D.knight, power: 'Приседает и перепрыгивает стены буквой «Г»!', chant: 'И-го-го! Перепрыгну любую башню!' },
+            { key: 'goblin', nick: 'Гоблин-Шутник', chess: 'Враг-страж', sprite25d: SPRITES_25D.goblin, power: 'Озорно охраняет звезду, а при атаке улетает в «Пуф!»', chant: 'Хе-хе! Попробуй догони меня в шлеме!' },
             { key: 'bishop', nick: 'Чародей-Искрочёт', chess: 'Слон', power: 'Скользит наискосок по диагоналям одного цвета.', chant: 'Вжух! Только наискосок по своему цвету!' },
             { key: 'queen', nick: 'Королева Драконов', chess: 'Ферзь', power: 'Супер-крылья: летит куда угодно — и прямо, и наискосок!', chant: 'Я главная защитница замка!' },
-            { key: 'pawn', nick: 'Драконёнок-Разведчик', chess: 'Пешка', power: 'Шагает на клеточку вперёд, а добычу хватает наискосок.', chant: 'Маленький, но очень смелый!' },
             { key: 'king', nick: 'Добрый Король Артур', chess: 'Король', power: 'Главный хранитель — шагает на 1 клетку вокруг себя.', chant: 'Берегите меня, друзья!' }
           ]
         },
@@ -1263,7 +1397,7 @@
             '--piece-stroke': '#182B49',
             '--piece-fill': '#FFFFFF',
             '--piece-trim': '#38BDF8',
-            '--bar-bg': 'rgba(8, 15, 36, 0.90)'
+            '--bar-bg': 'rgba(8, 15, 36, 0.92)'
           },
           heroes: [
             { key: 'rook', nick: 'Лазер-Танк «Ровер»', chess: 'Ладья', power: 'Реактивный разгон строго по прямым рельсам палубы!', chant: 'Бип! Реактивный курс по прямой!' },
@@ -1295,7 +1429,7 @@
             '--piece-stroke': '#2D4A22',
             '--piece-fill': '#FFF8E7',
             '--piece-trim': '#FFB703',
-            '--bar-bg': 'rgba(18, 46, 33, 0.90)'
+            '--bar-bg': 'rgba(18, 46, 33, 0.92)'
           },
           heroes: [
             { key: 'rook', nick: 'Трицератопс-Танк', chess: 'Ладья', power: 'Пролом по прямой: несётся как броневик по ровной тропе!', chant: 'Топ-топ! Пробью путь по прямой!' },
@@ -1322,7 +1456,7 @@
         }
       })();
 
-      // Fallback SVG generators (for Robot / Dino and secondary Dragon pieces)
+      // Fallback SVG generators
       function buildPieceSvg(worldId, pieceKey, size) {
         const s = size || 44;
         const fill = 'var(--piece-fill)';
@@ -1391,17 +1525,23 @@
       }
 
       function renderHeroVisual(worldId, pieceKey, size) {
-        if (worldId === 'dragon' && (pieceKey === 'rook' || pieceKey === 'knight')) {
-          const src = pieceKey === 'rook' ? SPRITES_25D.rook : SPRITES_25D.knight;
-          const label = pieceKey === 'rook' ? 'Ладья-Голем' : 'Конь-Прыгун';
+        if (worldId === 'dragon' && (pieceKey === 'rook' || pieceKey === 'knight' || pieceKey === 'goblin')) {
+          const src = pieceKey === 'rook' ? SPRITES_25D.rook : (pieceKey === 'knight' ? SPRITES_25D.knight : SPRITES_25D.goblin);
+          const label = pieceKey === 'rook' ? 'Ладья-Голем' : (pieceKey === 'knight' ? 'Конь-Прыгун' : 'Гоблин-Шутник');
           return `<img src="${src}" alt="${label}" class="piece-sprite-img" />`;
         }
         return buildPieceSvg(worldId, pieceKey, size);
       }
 
-      function renderCoachVisual(worldId) {
+      function getCoachSrc(mood) {
+        if (mood === 'happy') return SPRITES_25D.coachHappy;
+        if (mood === 'oops') return SPRITES_25D.coachOops;
+        return SPRITES_25D.coachNormal;
+      }
+
+      function renderCoachVisual(worldId, mood) {
         if (worldId === 'dragon') {
-          return `<img src="${SPRITES_25D.coach}" alt="Дракончик Искорка" />`;
+          return `<img src="${getCoachSrc(mood || 'normal')}" alt="Дракончик Искорка" />`;
         }
         if (worldId === 'robot') {
           return `<svg width="50" height="50" viewBox="0 0 64 64" aria-hidden="true">
@@ -1448,8 +1588,20 @@
         </svg>`;
       }
 
+      function renderGoblinVisual(worldId) {
+        if (worldId === 'dragon') {
+          return `<img src="${SPRITES_25D.goblin}" alt="Гоблин-Шутник" class="piece-sprite-img" />`;
+        }
+        return `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="34" r="18" fill="#7C3AED" stroke="#1E1B4B" stroke-width="3"/>
+          <path d="M16 24 L32 10 L48 24 Z" fill="#94A3B8" stroke="#1E1B4B" stroke-width="3"/>
+          <circle cx="25" cy="33" r="3.5" fill="#FFF"/><circle cx="39" cy="33" r="3.5" fill="#FFF"/>
+          <path d="M25 43 q7 4 14 0" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
       // ================================================================
-      // Polyphonic Web Audio Music Engine & SFX Synthesizer (100% Offline)
+      // Polyphonic Web Audio Music Engine & Cartoon SFX (100% Offline)
       // ================================================================
       const TRACKS = {
         dragon: {
@@ -1521,7 +1673,7 @@
             const musicGain = ctx.createGain();
             musicGain.gain.value = audioState.volume * 0.42;
             const sfxGain = ctx.createGain();
-            sfxGain.gain.value = 0.85;
+            sfxGain.gain.value = 0.88;
 
             musicGain.connect(master);
             sfxGain.connect(master);
@@ -1629,18 +1781,18 @@
           scheduleSweep(390, 560, 0.09, 'sine', 0.22, 0);
         } else if (kind === 'move') {
           if (param === 'knight') {
-            scheduleSweep(260, 620, 0.14, 'triangle', 0.22, 0);
-            scheduleSweep(340, 740, 0.15, 'sine', 0.2, 0.13);
-          } else if (currentWorldId === 'robot') {
-            scheduleSweep(320, 640, 0.09, 'sine', 0.18, 0);
-            scheduleNote(880, 0.07, 'triangle', 0.12, sfx, 0.05);
-          } else if (currentWorldId === 'dino') {
-            scheduleSweep(185, 85, 0.09, 'triangle', 0.26, 0);
-            scheduleNote(330, 0.06, 'sine', 0.12, sfx, 0.03);
+            scheduleSweep(220, 480, 0.12, 'triangle', 0.22, 0);
+            scheduleSweep(340, 740, 0.16, 'sine', 0.22, 0.13);
           } else {
-            scheduleSweep(165, 78, 0.08, 'triangle', 0.24, 0);
-            scheduleNote(784, 0.1, 'sine', 0.11, sfx, 0.04);
+            // Heavy cartoon rook stomp
+            scheduleSweep(140, 55, 0.14, 'triangle', 0.30, 0.16);
+            scheduleNote(784, 0.08, 'sine', 0.10, sfx, 0.18);
           }
+        } else if (kind === 'bonk') {
+          // Comic boing + puff capture
+          scheduleSweep(180, 520, 0.12, 'triangle', 0.28, 0);
+          scheduleSweep(520, 220, 0.18, 'sine', 0.24, 0.11);
+          scheduleNote(987, 0.15, 'triangle', 0.20, sfx, 0.24);
         } else if (kind === 'star') {
           const base = 523 + ((param || 1) - 1) * 90;
           scheduleNote(base, 0.14, 'sine', 0.24, sfx, 0);
@@ -1686,14 +1838,21 @@
       // State
       const FAV_STORAGE_KEY = 'amir_chess_favorite_world';
       let currentWorldId = 'dragon';
-      let activePieceKey = 'rook'; // 'rook' | 'knight'
+      let activePieceKey = 'rook';
       let piecePos = { r: 3, c: 0 };
       const obstaclePos = { r: 1, c: 0 };
+      const goblinHome = { r: 0, c: 3 };
+      let goblinAlive = true;
       let stars = [];
       let selected = false;
       let won = false;
       let dragActive = false;
       let pendingFlight = null;
+      let pendingTrail = [];
+      let pendingCaptureFx = false;
+      let pendingStarFly = false;
+      let pendingPopupText = '';
+      let moodTimer = null;
 
       // DOM refs
       const mainGridEl = document.getElementById('mainGrid');
@@ -1701,6 +1860,7 @@
       const starCounterEl = document.getElementById('starCounter');
       const missionHintEl = document.getElementById('missionHint');
       const hintCoachImgEl = document.getElementById('hintCoachImg');
+      const coachAvatarEl = document.getElementById('coachAvatar');
       const winBannerEl = document.getElementById('winBanner');
       const winTextEl = document.getElementById('winText');
       const confettiLayerEl = document.getElementById('confettiLayer');
@@ -1712,6 +1872,30 @@
       const musicEqualizerEl = document.getElementById('musicEqualizer');
       const musicStatusTextEl = document.getElementById('musicStatusText');
       const themeColorMeta = document.getElementById('themeColorMeta');
+
+      function setCoachMood(mood, persistent) {
+        if (moodTimer) {
+          clearTimeout(moodTimer);
+          moodTimer = null;
+        }
+        if (currentWorldId === 'dragon') {
+          const src = getCoachSrc(mood);
+          hintCoachImgEl.src = src;
+          hintCoachImgEl.classList.remove('mood-pop');
+          void hintCoachImgEl.offsetWidth;
+          hintCoachImgEl.classList.add('mood-pop');
+
+          coachAvatarEl.innerHTML = renderCoachVisual('dragon', mood);
+          coachAvatarEl.classList.remove('mood-pop');
+          void coachAvatarEl.offsetWidth;
+          coachAvatarEl.classList.add('mood-pop');
+        }
+        if (!persistent && mood !== 'normal') {
+          moodTimer = setTimeout(() => {
+            if (!won) setCoachMood('normal', true);
+          }, 3000);
+        }
+      }
 
       function updateMusicUi() {
         const active = audioState.isPlaying;
@@ -1754,7 +1938,7 @@
 
       function renderWorldDetails() {
         const w = WORLDS[currentWorldId];
-        document.getElementById('coachAvatar').innerHTML = renderCoachVisual(currentWorldId);
+        coachAvatarEl.innerHTML = renderCoachVisual(currentWorldId, won ? 'happy' : 'normal');
         document.getElementById('worldTitle').textContent = w.name;
         document.getElementById('worldStory').textContent = w.story;
         document.getElementById('coachQuote').textContent = `${w.coachName}: ${w.quote}`;
@@ -1807,6 +1991,7 @@
 
       function resetMission() {
         piecePos = { r: 3, c: 0 };
+        goblinAlive = true;
         stars = [
           { r: 3, c: 3 },
           { r: 0, c: 3 },
@@ -1815,12 +2000,17 @@
         selected = false;
         won = false;
         pendingFlight = null;
+        pendingTrail = [];
+        pendingCaptureFx = false;
+        pendingStarFly = false;
+        pendingPopupText = '';
         winBannerEl.classList.remove('visible');
         confettiLayerEl.innerHTML = '';
         starCounterEl.textContent = '⭐ 0 / 3';
+        setCoachMood('normal', true);
         missionHintEl.textContent = activePieceKey === 'knight'
-          ? 'Нажми на Коня-Прыгуна — он перепрыгивает башню буквой «Г»!'
-          : 'Нажми на Ладью (или переключи на Коня), чтобы собрать все 3 звезды!';
+          ? 'Прыгай Конём через башню, выбей Гоблина-Шутника и забери звёзды!'
+          : 'Собери звёзды и выбей смешного Гоблина-Шутника с верхней клетки!';
         renderBoard();
       }
 
@@ -1867,12 +2057,102 @@
         }
       }
 
-      function spawnLandingSpark(squareEl) {
+      function spawnLandingEffects(squareEl, isRookStomp, popupText) {
         if (!squareEl) return;
         const burst = document.createElement('div');
         burst.className = 'spark-burst';
         squareEl.appendChild(burst);
         setTimeout(() => burst.remove(), 480);
+
+        if (isRookStomp) {
+          [-16, 16].forEach(dx => {
+            const puff = document.createElement('div');
+            puff.className = 'dust-puff';
+            puff.style.setProperty('--dx', `${dx}px`);
+            puff.style.left = dx < 0 ? '25%' : '62%';
+            squareEl.appendChild(puff);
+            setTimeout(() => puff.remove(), 480);
+          });
+          chessBoardEl.classList.remove('board-shake');
+          void chessBoardEl.offsetWidth;
+          chessBoardEl.classList.add('board-shake');
+        }
+
+        if (popupText) {
+          const pop = document.createElement('div');
+          pop.className = 'comic-pop';
+          pop.textContent = popupText;
+          squareEl.appendChild(pop);
+          setTimeout(() => pop.remove(), 920);
+        }
+      }
+
+      function playGoblinCaptureScene(squareEl) {
+        if (!squareEl) return;
+        const rect = squareEl.getBoundingClientRect();
+        const fx = document.createElement('div');
+        fx.className = 'goblin-fly-ko';
+        fx.style.left = `${rect.left + rect.width / 2}px`;
+        fx.style.top = `${rect.top + rect.height / 2}px`;
+        fx.innerHTML = renderGoblinVisual(currentWorldId);
+        document.body.appendChild(fx);
+        setTimeout(() => fx.remove(), 750);
+
+        setTimeout(() => {
+          const puffPop = document.createElement('div');
+          puffPop.className = 'comic-pop';
+          puffPop.textContent = '💨 ПУФ!';
+          squareEl.appendChild(puffPop);
+          setTimeout(() => puffPop.remove(), 880);
+        }, 200);
+      }
+
+      function flyStarToCounter(fromSquareEl) {
+        if (!fromSquareEl || !starCounterEl) return;
+        const fromRect = fromSquareEl.getBoundingClientRect();
+        const toRect = starCounterEl.getBoundingClientRect();
+        const star = document.createElement('div');
+        star.className = 'flying-star-fx';
+        star.innerHTML = renderStarVisual(currentWorldId);
+        const startX = fromRect.left + fromRect.width / 2;
+        const startY = fromRect.top + fromRect.height / 2;
+        const endX = toRect.left + toRect.width / 2;
+        const endY = toRect.top + toRect.height / 2;
+        star.style.left = `${startX}px`;
+        star.style.top = `${startY}px`;
+        document.body.appendChild(star);
+
+        if (typeof star.animate === 'function') {
+          const anim = star.animate([
+            { transform: 'translate(-50%, -50%) scale(1.1) rotate(0deg)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${(endX - startX) * 0.5}px), calc(-50% + ${(endY - startY) * 0.5 - 44}px)) scale(1.3) rotate(180deg)`, opacity: 1, offset: 0.5 },
+            { transform: `translate(calc(-50% + ${endX - startX}px), calc(-50% + ${endY - startY}px)) scale(0.45) rotate(360deg)`, opacity: 0.2 }
+          ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+          anim.onfinish = () => {
+            star.remove();
+            starCounterEl.classList.remove('counter-pop');
+            void starCounterEl.offsetWidth;
+            starCounterEl.classList.add('counter-pop');
+          };
+        } else {
+          star.remove();
+        }
+      }
+
+      function computeTrail(from, to) {
+        const list = [{ r: from.r, c: from.c }];
+        if (activePieceKey === 'rook') {
+          const dr = Math.sign(to.r - from.r);
+          const dc = Math.sign(to.c - from.c);
+          let cr = from.r + dr;
+          let cc = from.c + dc;
+          while (cr !== to.r || cc !== to.c) {
+            list.push({ r: cr, c: cc });
+            cr += dr;
+            cc += dc;
+          }
+        }
+        return list;
       }
 
       function movePieceTo(r, c) {
@@ -1880,6 +2160,7 @@
         const isLegal = legal.some(m => m.r === r && m.c === c);
         if (!isLegal) {
           playSound('oops');
+          setCoachMood('oops', false);
           const token = chessBoardEl.querySelector('.piece-token');
           if (token) {
             token.classList.remove('wiggle');
@@ -1901,6 +2182,7 @@
         }
 
         const prevPos = { r: piecePos.r, c: piecePos.c };
+        pendingTrail = computeTrail(prevPos, { r, c });
         piecePos = { r, c };
         selected = false;
         pendingFlight = {
@@ -1909,64 +2191,103 @@
           piece: activePieceKey
         };
 
+        const hitGoblin = goblinAlive && r === goblinHome.r && c === goblinHome.c;
+        if (hitGoblin) {
+          goblinAlive = false;
+          pendingCaptureFx = true;
+        }
+
         const hitIdx = stars.findIndex(st => st.r === r && st.c === c);
         if (hitIdx !== -1) {
           stars.splice(hitIdx, 1);
+          pendingStarFly = true;
           const collected = 3 - stars.length;
           starCounterEl.textContent = `⭐ ${collected} / 3`;
-          if (stars.length === 0) {
-            won = true;
-            playSound('win');
-            spawnConfetti();
-            winTextEl.textContent = `Отлично! В мире «${WORLDS[currentWorldId].name}» все 3 звезды собраны!`;
-            winBannerEl.classList.add('visible');
-            missionHintEl.textContent = 'Миссия выполнена! Нажми «Ещё раз» или проверь стиль с Конём!';
+          if (hitGoblin) {
+            playSound('bonk');
+            pendingPopupText = '💥 БАМ! +1 ⭐';
           } else {
             playSound('star', collected);
-            missionHintEl.textContent = `Класс! Осталось звёзд: ${stars.length}. Нажми на героя для следующего хода!`;
+            pendingPopupText = '+1 ⭐ СУПЕР!';
+          }
+
+          if (stars.length === 0) {
+            won = true;
+            setTimeout(() => playSound('win'), hitGoblin ? 260 : 80);
+            spawnConfetti();
+            setCoachMood('happy', true);
+            winTextEl.textContent = `Блестяще! Шутник пойман, и все 3 звезды мира «${WORLDS[currentWorldId].name}» твои!`;
+            winBannerEl.classList.add('visible');
+            missionHintEl.textContent = 'Ура! Герой танцует танец победы! Нажми «Ещё раз» чтобы повторить.';
+          } else {
+            setCoachMood('happy', false);
+            missionHintEl.textContent = hitGoblin
+              ? `Ха-ха! Шутник улетел в облачке! Осталось звёзд: ${stars.length}!`
+              : `Класс! Осталось собрать звёзд: ${stars.length}. Нажми на героя для следующего хода!`;
           }
         } else {
           playSound('move', activePieceKey);
+          setCoachMood('normal', true);
           missionHintEl.textContent = activePieceKey === 'knight'
             ? 'Красивый прыжок! Нажми на Коня снова, чтобы забрать звезду!'
-            : 'Отличный шаг! Нажми на Ладью и забери следующую звезду.';
+            : 'Отличный таран! Теперь жми на Ладью и забери следующую звезду.';
         }
         renderBoard();
         return true;
       }
 
-      function runFlightAnimation(spriteWrap, shadowEl, targetSquareEl, flight) {
-        if (!spriteWrap || !flight || typeof spriteWrap.animate !== 'function') return;
-        const dx = `${flight.dxPct}%`;
-        const dy = `${flight.dyPct}%`;
-        if (flight.piece === 'knight') {
-          spriteWrap.animate([
-            { transform: `translate(${dx}, ${dy}) scale(1)` },
-            { transform: `translate(calc(${dx} * 0.5), calc(${dy} * 0.5 - 46px)) scale(1.26) rotate(-6deg)`, offset: 0.5 },
-            { transform: 'translate(0, 4px) scale(1.08, 0.92)', offset: 0.88 },
-            { transform: 'translate(0, 0) scale(1)' }
-          ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-          if (shadowEl && typeof shadowEl.animate === 'function') {
-            shadowEl.animate([
-              { transform: `translate(${dx}, ${dy}) scale(1)`, opacity: 0.9 },
-              { transform: `translate(calc(${dx} * 0.5), calc(${dy} * 0.5)) scale(0.55)`, opacity: 0.3, offset: 0.5 },
-              { transform: 'translate(0, 0) scale(1)', opacity: 1 }
-            ], { duration: 420, easing: 'ease-out' });
+      function runFlightAnimation(spriteWrap, shadowEl, targetSquareEl, flight, captureFx, starFly, popupText) {
+        const dur = flight.piece === 'knight' ? 430 : 280;
+        if (spriteWrap && typeof spriteWrap.animate === 'function') {
+          const dx = `${flight.dxPct}%`;
+          const dy = `${flight.dyPct}%`;
+          if (flight.piece === 'knight') {
+            // Anticipation squash -> high 2.5D arc -> squash landing
+            spriteWrap.animate([
+              { transform: `translate(${dx}, ${dy}) scale(1.12, 0.84)` },
+              { transform: `translate(calc(${dx} * 0.5), calc(${dy} * 0.5 - 50px)) scale(1.28) rotate(-7deg)`, offset: 0.48 },
+              { transform: 'translate(0, 5px) scale(1.1, 0.88)', offset: 0.86 },
+              { transform: 'translate(0, 0) scale(1)' }
+            ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            if (shadowEl && typeof shadowEl.animate === 'function') {
+              shadowEl.animate([
+                { transform: `translate(${dx}, ${dy}) scale(1.05)`, opacity: 0.9 },
+                { transform: `translate(calc(${dx} * 0.5), calc(${dy} * 0.5)) scale(0.5)`, opacity: 0.25, offset: 0.48 },
+                { transform: 'translate(0, 0) scale(1)', opacity: 1 }
+              ], { duration: dur, easing: 'ease-out' });
+            }
+          } else {
+            // Heavy Rook charge with tilt
+            spriteWrap.animate([
+              { transform: `translate(${dx}, ${dy}) scale(1.06, 0.94)` },
+              { transform: `translate(calc(${dx} * 0.4), calc(${dy} * 0.4 - 10px)) scale(1.1) rotate(3deg)`, offset: 0.55 },
+              { transform: 'translate(0, 3px) scale(1.08, 0.91)', offset: 0.86 },
+              { transform: 'translate(0, 0) scale(1)' }
+            ], { duration: dur, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)' });
           }
-        } else {
-          spriteWrap.animate([
-            { transform: `translate(${dx}, ${dy}) scale(1.06)` },
-            { transform: `translate(calc(${dx} * 0.45), calc(${dy} * 0.45 - 10px)) scale(1.1)`, offset: 0.5 },
-            { transform: 'translate(0, 0) scale(1)' }
-          ], { duration: 280, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)' });
         }
-        setTimeout(() => spawnLandingSpark(targetSquareEl), flight.piece === 'knight' ? 350 : 210);
+
+        setTimeout(() => {
+          if (captureFx) playGoblinCaptureScene(targetSquareEl);
+          if (starFly) flyStarToCounter(targetSquareEl);
+          spawnLandingEffects(targetSquareEl, flight.piece === 'rook', popupText);
+        }, dur - 70);
       }
 
       function renderBoard() {
         const legal = selected && !won ? getLegalMoves() : [];
         const flight = pendingFlight;
+        const trail = pendingTrail;
+        const captureFx = pendingCaptureFx;
+        const starFly = pendingStarFly;
+        const popupText = pendingPopupText;
+
         pendingFlight = null;
+        pendingTrail = [];
+        pendingCaptureFx = false;
+        pendingStarFly = false;
+        pendingPopupText = '';
+
         chessBoardEl.innerHTML = '';
 
         for (let r = 0; r < 4; r++) {
@@ -1978,10 +2299,18 @@
 
             const isHero = piecePos.r === r && piecePos.c === c;
             const isObstacle = obstaclePos.r === r && obstaclePos.c === c;
+            const hasGoblin = goblinAlive && goblinHome.r === r && goblinHome.c === c;
             const hasStar = stars.some(st => st.r === r && st.c === c);
             const isLegalTarget = legal.some(m => m.r === r && m.c === c);
+            const hasTrail = trail.some(t => t.r === r && t.c === c);
 
             if (isHero && selected) sq.classList.add('selected');
+
+            if (hasTrail) {
+              const trEl = document.createElement('div');
+              trEl.className = 'trail-flash';
+              sq.appendChild(trEl);
+            }
 
             if (isObstacle) {
               const obs = document.createElement('div');
@@ -1992,20 +2321,34 @@
 
             if (hasStar) {
               const stEl = document.createElement('div');
-              stEl.className = 'star-token';
+              stEl.className = `star-token ${hasGoblin ? 'guarded-corner' : ''}`;
               stEl.innerHTML = renderStarVisual(currentWorldId);
               sq.appendChild(stEl);
             }
 
+            if (hasGoblin) {
+              const gobEl = document.createElement('div');
+              gobEl.className = 'goblin-token';
+              gobEl.setAttribute('aria-label', 'Гоблин-Шутник');
+              const gShadow = document.createElement('div');
+              gShadow.className = 'piece-shadow';
+              const gWrap = document.createElement('div');
+              gWrap.className = 'goblin-sprite-wrap';
+              gWrap.innerHTML = renderGoblinVisual(currentWorldId);
+              gobEl.appendChild(gShadow);
+              gobEl.appendChild(gWrap);
+              sq.appendChild(gobEl);
+            }
+
             if (isLegalTarget) {
               const dot = document.createElement('div');
-              dot.className = `move-indicator ${hasStar ? 'star-target' : ''}`;
+              dot.className = `move-indicator ${(hasStar || hasGoblin) ? 'star-target' : ''}`;
               sq.appendChild(dot);
             }
 
             if (isHero) {
               const pieceEl = document.createElement('div');
-              pieceEl.className = `piece-token ${selected ? 'selected' : ''}`;
+              pieceEl.className = `piece-token ${selected ? 'selected' : ''} ${won ? 'win-dance' : ''}`;
               pieceEl.setAttribute('aria-label', activePieceKey === 'knight' ? 'Конь' : 'Ладья');
               const shadowEl = document.createElement('div');
               shadowEl.className = 'piece-shadow';
@@ -2017,7 +2360,7 @@
               sq.appendChild(pieceEl);
 
               if (flight) {
-                requestAnimationFrame(() => runFlightAnimation(wrapEl, shadowEl, sq, flight));
+                requestAnimationFrame(() => runFlightAnimation(wrapEl, shadowEl, sq, flight, captureFx, starFly, popupText));
               }
             }
 
@@ -2030,7 +2373,7 @@
                 if (selected) {
                   missionHintEl.textContent = activePieceKey === 'knight'
                     ? 'Зелёные кружки показывают прыжки буквой «Г» — можно прямо через башню!'
-                    : 'Зелёные кружки показывают, куда может поехать Ладья! Нажми на нужную клетку.';
+                    : 'Зелёные кружки показывают путь по прямой! Красное кольцо — атака на цель!';
                 }
                 renderBoard();
               } else if (selected) {
@@ -2038,7 +2381,7 @@
               } else {
                 playSound('select');
                 selected = true;
-                missionHintEl.textContent = 'Герой выбран — теперь жми на любой зелёный кружочек или звезду!';
+                missionHintEl.textContent = 'Герой выбран — жми на зелёный кружочек или атакуй Гоблина!';
                 renderBoard();
               }
             });
@@ -2047,6 +2390,17 @@
           }
         }
       }
+
+      // Live Idle Hop every 4.5s
+      setInterval(() => {
+        if (won || dragActive || selected) return;
+        const heroToken = chessBoardEl.querySelector('.piece-token');
+        if (heroToken) {
+          heroToken.classList.remove('idle-hop');
+          void heroToken.offsetWidth;
+          heroToken.classList.add('idle-hop');
+        }
+      }, 4500);
 
       // Pointer drag-and-drop with finger offset on touch
       let startX = 0;
@@ -2120,8 +2474,8 @@
           playSound('select');
           document.querySelectorAll('.hero-pick-btn').forEach(b => b.classList.toggle('active', b === btn));
           missionHintEl.textContent = activePieceKey === 'knight'
-            ? 'Выбран Конь-Прыгун! Смотри на зелёные кружки — можно перепрыгнуть башню!'
-            : 'Выбрана Ладья-Голем! Жми на зелёный кружочек по прямой!';
+            ? 'Выбран Конь-Прыгун! Смотри на кружки — можно перепрыгнуть башню!'
+            : 'Выбрана Ладья-Голем! Жми на кружочек по прямой!';
           renderBoard();
         });
       });
@@ -2145,6 +2499,7 @@
       function triggerCoachVoice() {
         maybeAutoStartMusic();
         playSound('star', 2);
+        setCoachMood('happy', false);
         speakText(WORLDS[currentWorldId].voiceLine);
       }
       document.getElementById('speakBtn').addEventListener('click', triggerCoachVoice);
@@ -2216,9 +2571,10 @@
       document.getElementById('chooseFavBtn').addEventListener('click', () => {
         maybeAutoStartMusic();
         playSound('win');
+        setCoachMood('happy', false);
         try { localStorage.setItem(FAV_STORAGE_KEY, currentWorldId); } catch (_) {}
         updateFavoriteUi();
-        missionHintEl.textContent = `🏆 Супер! Стиль «${WORLDS[currentWorldId].name}» утверждён!`;
+        missionHintEl.textContent = `🏆 Супер! Живой стиль «${WORLDS[currentWorldId].name}» утверждён!`;
       });
 
       // Init
