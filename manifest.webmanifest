@@ -1,18 +1,1 @@
-{
-  "name": "Amir Chess — Шахматное приключение",
-  "short_name": "Amir Chess",
-  "description": "Интерактивное обучение детей 6–8 лет шахматам с нуля в игровой форме с музыкой.",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#2B1B3D",
-  "theme_color": "#2B1B3D",
-  "lang": "ru",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
-}
+{"name":"Amir Chess — Сказочные Шахматы 2.5D","short_name":"Amir Chess","description":"Добрая сказочная шахматная игра для Амира (6–8 лет, с нуля) с живыми 2.5D-героями и режимом «Сыграй с папой».","start_url":"./","display":"standalone","background_color":"#2B1B3D","theme_color":"#2B1B3D","lang":"ru","scope":"./","orientation":"any","icons":[{"src":"pwa-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"pwa-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
